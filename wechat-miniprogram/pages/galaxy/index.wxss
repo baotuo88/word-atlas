@@ -7,6 +7,8 @@
 .galaxy-canvas { width: 100%; height: 100%; }
 .galaxy-center-mark { position: absolute; top: 50%; left: 50%; color: rgba(244,210,153,.78); font-size: 30rpx; text-shadow: 0 0 28rpx rgba(240,197,131,.75); transform: translate(-50%,-50%); pointer-events: none; }
 .galaxy-loading { position: absolute; top: 46%; width: 100%; color: #a4afc0; font-size: 22rpx; text-align: center; pointer-events: none; }
+.galaxy-error { position: absolute; top: 42%; width: 100%; color: #a4afc0; font-size: 24rpx; text-align: center; }
+.galaxy-error button { width: 220rpx; margin-top: 24rpx; border-radius: 18rpx; background: #26344a; color: #e7d0a5; font-size: 24rpx; }
 .galaxy-legend { display: flex; justify-content: center; gap: 30rpx; margin-top: -4rpx; color: #aab5c5; font-size: 19rpx; }
 .galaxy-legend view { display: flex; align-items: center; gap: 9rpx; }
 .legend-dot { width: 13rpx; height: 13rpx; border-radius: 50%; }

@@ -5,8 +5,12 @@
     <view class="galaxy-subtitle">{{lit}} / {{total}} 颗星已点亮 · 拖动旋转星空</view>
   </view>
   <view class="galaxy-stage">
-    <canvas type="2d" id="galaxy-canvas" class="galaxy-canvas" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"></canvas>
+    <canvas type="2d" id="galaxy-canvas" class="galaxy-canvas" bindtouchstart="touchStart" catchtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"></canvas>
     <view wx:if="{{loading}}" class="galaxy-loading">正在排列词汇星空…</view>
+    <view wx:elif="{{loadError}}" class="galaxy-error">
+      <view>词汇星空加载失败</view>
+      <button bindtap="loadField">重新加载</button>
+    </view>
     <view class="galaxy-center-mark">✦</view>
   </view>
   <view class="galaxy-legend">
@@ -20,6 +24,7 @@
     <button bindtap="zoomIn" aria-label="放大">＋</button>
   </view>
   <view class="galaxy-share-row">
+    <button class="galaxy-share-button" bindtap="toggleMotion" aria-label="{{motionEnabled ? '暂停星图动画' : '继续星图动画'}}">{{motionEnabled ? '暂停动画' : '继续动画'}}</button>
     <button class="galaxy-share-button" bindtap="playGalaxyVoice">播放星图介绍</button>
     <button class="galaxy-share-button" bindtap="createPoster">生成星图海报</button>
     <button class="galaxy-share-button" open-type="share">分享星图页面</button>
