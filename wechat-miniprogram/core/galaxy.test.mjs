@@ -31,3 +31,25 @@ test("projects stars into the viewport and finds the nearest tapped word", () =>
   assert.equal(galaxy.findNearestGalaxyPoint(points, view, projected.x, projected.y)?.id, "star");
   assert.equal(galaxy.findNearestGalaxyPoint(points, view, 0, 0), null);
 });
+
+test("chooses a lit star and aims the camera at it", () => {
+  const points = galaxy.makeGalaxyPoints([
+    { id: "new", word: "new", topic: "space" },
+    { id: "seen", word: "seen", topic: "space" },
+    { id: "known", word: "known", topic: "space" },
+  ], { knownIds: ["known"], seenIds: ["seen"] });
+  assert.equal(galaxy.chooseGalaxyTarget(points, () => 0)?.id, "seen");
+  assert.equal(galaxy.chooseGalaxyTarget(points, () => 0.99)?.id, "known");
+  const view = { width: 320, height: 480, radius: 150, yaw: 0, pitch: 0, zoom: 1 };
+  const aimed = galaxy.aimGalaxyView(points[1], view);
+  const projected = galaxy.projectGalaxyPoint(points[1], aimed);
+  assert.ok(Math.abs(projected.x - view.width / 2) < 1e-8);
+  assert.ok(Math.abs(projected.y - view.height / 2) < 1e-8);
+  assert.ok(aimed.zoom > view.zoom);
+});
+
+test("target selection falls back to an unlearned star and handles an empty galaxy", () => {
+  const points = galaxy.makeGalaxyPoints([{ id: "first", word: "first", topic: "space" }, { id: "last", word: "last", topic: "space" }]);
+  assert.equal(galaxy.chooseGalaxyTarget(points, () => 0.99)?.id, "last");
+  assert.equal(galaxy.chooseGalaxyTarget([], () => 0), null);
+});

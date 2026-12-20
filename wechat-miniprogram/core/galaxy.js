@@ -63,4 +63,19 @@ function findNearestGalaxyPoint(points, view, x, y, maxDistance = 24) {
   return nearest;
 }
 
-module.exports = { findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint };
+function chooseGalaxyTarget(points, random = Math.random) {
+  const all = Array.isArray(points) ? points : [];
+  if (!all.length) return null;
+  const lit = all.filter((point) => point.state !== "new");
+  const candidates = lit.length ? lit : all;
+  const value = Number(random());
+  const index = Math.max(0, Math.min(candidates.length - 1, Math.floor((Number.isFinite(value) ? value : 0) * candidates.length)));
+  return candidates[index];
+}
+
+function aimGalaxyView(point, view) {
+  const horizontal = Math.hypot(point.x, point.z);
+  return { ...view, yaw: Math.atan2(point.x, point.z), pitch: Math.atan2(point.y, horizontal), zoom: Math.max(view.zoom || 1, 1.35) };
+}
+
+module.exports = { aimGalaxyView, chooseGalaxyTarget, findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint };

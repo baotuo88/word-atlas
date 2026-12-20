@@ -196,6 +196,18 @@ test("galaxy refreshes learned stars and the share count when returning from wor
   assert.equal(page.data.lit, 3);
 });
 
+test("galaxy can fly to a learned star and reports the selected word", async () => {
+  const { page, toasts, open, advance } = createPage({ progress: { knownIds: ["moon"] } });
+  await open();
+  page.flyToLitStar();
+  advance(640);
+  const moon = page.points.find((point) => point.id === "moon");
+  const projected = galaxy.projectGalaxyPoint(moon, page.view);
+  assert.ok(Math.abs(projected.x - page.view.width / 2) < 1e-8);
+  assert.ok(Math.abs(projected.y - page.view.height / 2) < 1e-8);
+  assert.deepEqual(toasts.at(-1), { title: "飞到「moon」", icon: "none", duration: 1200 });
+});
+
 test("animated stars still open their word and dragging does not open a word", async () => {
   const { page, navigations, open, advance } = createPage();
   await open();

@@ -6,7 +6,7 @@ const { loadSettings } = require("../../services/settings");
 const { AMBIENCE_BASE_URL } = require("../../config");
 const { sharePoster } = require("../../services/poster");
 const { applyTheme } = require("../../services/theme");
-const { findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
+const { aimGalaxyView, chooseGalaxyTarget, findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
 
 const STATE_COLORS = { new: "#77869e", seen: "#91a9c6", learning: "#83d3cf", mastered: "#f1c77f" };
 const FRAME_INTERVAL = 80;
@@ -41,6 +41,7 @@ Page({
     this.view = { yaw: 0.25, pitch: 0.18, zoom: 1, width: 0, height: 0, radius: 0 };
     this.drag = null;
     this.motionTime = 0;
+    this.flyTimer = null;
     this.visible = false;
     this.voicePending = true;
     return this.loadField();
@@ -50,6 +51,8 @@ Page({
     this.visible = false;
     this.drag = null;
     this.stopAnimation();
+    if (this.flyTimer != null) clearTimeout(this.flyTimer);
+    this.flyTimer = null;
     if (this.voiceTimer != null) clearTimeout(this.voiceTimer);
     this.voiceTimer = null;
   },
@@ -229,6 +232,33 @@ Page({
   zoomIn() { this.view.zoom = Math.min(2.2, this.view.zoom * 1.2); this.drawField(); playCue("tap"); },
   zoomOut() { this.view.zoom = Math.max(0.55, this.view.zoom / 1.2); this.drawField(); playCue("tap"); },
   resetView() { this.view.yaw = 0.25; this.view.pitch = 0.18; this.view.zoom = 1; this.drawField(); playCue("fly"); },
+
+  flyToLitStar() {
+    const target = chooseGalaxyTarget(this.points);
+    if (!target) return;
+    if (this.flyTimer != null) clearTimeout(this.flyTimer);
+    const start = { ...this.view };
+    const goal = aimGalaxyView(target, start);
+    const yawDelta = Math.atan2(Math.sin(goal.yaw - start.yaw), Math.cos(goal.yaw - start.yaw));
+    const started = Date.now();
+    const duration = 480;
+    const animate = () => {
+      if (!this.visible || this.unloaded) { this.flyTimer = null; return; }
+      const progress = Math.min(1, (Date.now() - started) / duration);
+      const eased = 1 - (1 - progress) ** 3;
+      this.view = {
+        ...this.view,
+        yaw: start.yaw + yawDelta * eased,
+        pitch: start.pitch + (goal.pitch - start.pitch) * eased,
+        zoom: start.zoom + (goal.zoom - start.zoom) * eased,
+      };
+      this.drawField();
+      this.flyTimer = progress < 1 ? setTimeout(animate, 16) : null;
+    };
+    animate();
+    playCue("fly");
+    wx.showToast({ title: `飞到「${target.word}」`, icon: "none", duration: 1200 });
+  },
 
   playGalaxyVoice() {
     playAudio(`${AMBIENCE_BASE_URL}/voice-galaxy-hello.mp3`);

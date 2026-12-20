@@ -24,6 +24,7 @@
     <button bindtap="zoomIn" aria-label="放大">＋</button>
   </view>
   <view class="galaxy-share-row">
+    <button class="galaxy-share-button" bindtap="flyToLitStar">飞到一颗已点亮的星</button>
     <button class="galaxy-share-button" bindtap="toggleMotion" aria-label="{{motionEnabled ? '暂停星图动画' : '继续星图动画'}}">{{motionEnabled ? '暂停动画' : '继续动画'}}</button>
     <button class="galaxy-share-button" bindtap="playGalaxyVoice">播放星图介绍</button>
     <button class="galaxy-share-button" bindtap="createPoster">生成星图海报</button>
