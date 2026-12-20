@@ -10,6 +10,8 @@ const { playCue } = require("../../services/sfx");
 const { sharePoster } = require("../../services/poster");
 const { resolveMediaSource } = require("../../services/media");
 const { applyTheme } = require("../../services/theme");
+const { createSessionGalaxy } = require("../../services/session-galaxy");
+const { AMBIENCE_BASE_URL } = require("../../config");
 
 Page({
   data: {
@@ -67,7 +69,8 @@ Page({
         finished,
         progressPercent: finished ? 100 : Math.round((index / saved.questions.length) * 100),
         loading: false,
-      });
+        summaryWords: finished ? [...new Map(saved.questions.map((question) => [question.id, question])).values()] : [],
+      }, () => { if (finished) this.setupSessionGalaxy(); });
       this.sessionReady = true;
       return;
     }
@@ -117,6 +120,12 @@ Page({
       this.sessionReady = true;
       this.showQuestion(0);
     }).catch(() => this.setData({ loading: false, loadError: true }));
+  },
+
+  onUnload() {
+    this.unloaded = true;
+    this.sessionGalaxy?.destroy();
+    this.sessionGalaxy = null;
   },
 
   onShow() {
@@ -194,7 +203,8 @@ Page({
         progressPercent: 100,
         sessionCorrect: this.sessionCorrect || 0,
         sessionAccuracy: this.data.completed ? Math.round(((this.sessionCorrect || 0) / this.data.completed) * 100) : 0,
-      });
+        summaryWords: [...new Map(questions.map((question) => [question.id, question])).values()],
+      }, () => this.setupSessionGalaxy());
       return;
     }
     this.setData({
@@ -223,6 +233,29 @@ Page({
       const accent = loadSettings().accent;
       playAudio(accent === "us" ? (question.audioUs || question.audioUk) : (question.audioUk || question.audioUs));
     }
+  },
+
+  setupSessionGalaxy() {
+    if (this.sessionGalaxy || !this.data.finished || typeof wx.createSelectorQuery !== "function") return;
+    wx.createSelectorQuery().in(this).select("#session-galaxy-canvas").fields({ node: true, size: true }).exec((result) => {
+      if (this.sessionGalaxy || this.unloaded || !this.data.finished) return;
+      const canvas = result?.[0]?.node;
+      if (!canvas) return;
+      const width = result[0].width;
+      const height = result[0].height;
+      const dpr = wx.getSystemInfoSync?.().pixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.getContext("2d")?.scale(dpr, dpr);
+      const settings = loadSettings();
+      this.sessionGalaxy = createSessionGalaxy(canvas, this.data.summaryWords, {
+        width,
+        height,
+        onIgnite: (_point, index) => { if (settings.sfx && index < 12) playCue("ignite"); },
+        onComplete: () => { if (settings.sfx) playAudio(`${AMBIENCE_BASE_URL}/voice-galaxy-lit.mp3`); },
+      });
+      this.sessionGalaxy?.start();
+    });
   },
 
   chooseAnswer(event) {

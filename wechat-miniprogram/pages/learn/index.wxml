@@ -87,6 +87,10 @@
 
   <view wx:elif="{{finished}}" class="summary-card">
     <view class="summary-symbol">✦</view>
+    <view class="summary-galaxy-wrap">
+      <canvas type="2d" id="session-galaxy-canvas" class="summary-galaxy-canvas"></canvas>
+      <view class="summary-galaxy-caption">今天点亮了 {{summaryWords.length}} 颗星</view>
+    </view>
     <view class="summary-kicker">SESSION COMPLETE</view>
     <view class="summary-title">这一组，完成得很好。</view>
     <view class="summary-copy">你已经为今天的坚持，添上了新的一笔。</view>
