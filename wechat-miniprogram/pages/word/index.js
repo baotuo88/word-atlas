@@ -8,9 +8,10 @@ const { playCue } = require("../../services/sfx");
 const { applyTheme } = require("../../services/theme");
 const { resolveWordRelations } = require("../../core/word-relations");
 const { tokenizeSentence } = require("../../core/sentence-lookup");
+const { getWordNavigation } = require("../../core/word-navigation");
 
 Page({
-  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark", quickLookup: null },
+  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark", quickLookup: null, navigation: null },
 
   onLoad(options) {
     this.wordId = decodeURIComponent(options.id || "");
@@ -63,6 +64,7 @@ Page({
         if (this.unloaded || requestId !== this.relationRequestId || !this.word) return;
         this.word = { ...this.word, ...resolveWordRelations(this.word, catalog.words) };
         this.lookupCatalog = catalog.words;
+        this.setData({ navigation: getWordNavigation(catalog.words, this.word.id) });
         this.word.exampleSegments = tokenizeSentence(this.word.example, catalog.words, this.word.id);
         this.word.example2Segments = tokenizeSentence(this.word.example2, catalog.words, this.word.id);
         this.setData({ word: this.word });
@@ -147,6 +149,13 @@ Page({
     if (!entry?.id) return;
     this.setData({ quickLookup: null });
     wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(entry.id)}` });
+  },
+
+  navigateNeighbor(event) {
+    const direction = event.currentTarget.dataset.direction;
+    const target = direction === "previous" ? this.data.navigation?.previous : this.data.navigation?.next;
+    if (!target?.id) return;
+    wx.redirectTo({ url: `/pages/word/index?id=${encodeURIComponent(target.id)}` });
   },
 
   retry() { this.loadDetails(); },

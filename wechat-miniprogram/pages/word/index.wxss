@@ -45,5 +45,11 @@
 .favorite-button.is-favorite { background: rgba(230,185,120,.16); }
 .practice-button { flex: 1.4; }
 .practice-button text { margin-left: 8rpx; font-size: 26rpx; }
+.word-navigation { display: flex; align-items: center; gap: 14rpx; margin: 28rpx 0 8rpx; }
+.word-navigation-button { flex: 1; min-width: 0; min-height: 74rpx; margin: 0; padding: 12rpx 16rpx; border: 1rpx solid rgba(225,189,130,.2); border-radius: 16rpx; background: rgba(255,255,255,.035); color: #d9c5a2; font-size: 23rpx; text-align: left; }
+.word-navigation-button::after { border: 0; }
+.word-navigation-button text { display: block; overflow: hidden; margin-top: 5rpx; color: #8994a4; font-size: 19rpx; text-overflow: ellipsis; white-space: nowrap; }
+.word-navigation-button.is-next { text-align: right; }
+.word-navigation-position { color: #748093; font-size: 19rpx; white-space: nowrap; }
 .attribution { margin-top: 24rpx; color: #68758a; font-size: 16rpx; text-align: center; }
 .known-pill { color: #e9bd7f; background: rgba(233,189,127,.11); }

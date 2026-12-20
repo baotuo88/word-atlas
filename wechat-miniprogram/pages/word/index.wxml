@@ -49,6 +49,11 @@
     <button class="favorite-button {{known ? 'is-favorite' : ''}}" bindtap="toggleKnown">{{known ? '✦ 已认识' : '标记认识'}}</button>
     <button class="primary-button practice-button" bindtap="practiceWord">练习这个词 <text>→</text></button>
   </view>
+  <view wx:if="{{navigation && navigation.total > 1}}" class="word-navigation">
+    <button class="word-navigation-button" wx:if="{{navigation.previous}}" data-direction="previous" bindtap="navigateNeighbor">‹ 上一个词<text>{{navigation.previous.word}}</text></button>
+    <view class="word-navigation-position">{{navigation.index}} / {{navigation.total}}</view>
+    <button class="word-navigation-button is-next" wx:if="{{navigation.next}}" data-direction="next" bindtap="navigateNeighbor">下一个词 ›<text>{{navigation.next.word}}</text></button>
+  </view>
   <view class="attribution">Word Atlas contributors · CC BY 4.0</view>
 </view>
 <view wx:if="{{quickLookup}}" class="lookup-mask" bindtap="closeSentenceLookup">
