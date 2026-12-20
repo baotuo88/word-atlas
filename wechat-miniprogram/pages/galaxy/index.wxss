@@ -20,3 +20,14 @@
 .galaxy-share-button { min-width: 210rpx; height: 68rpx; margin: 0; padding: 0 18rpx; border: 1rpx solid rgba(230,185,120,.3); border-radius: 18rpx; background: rgba(230,185,120,.08); color: #e9bd7f; font-size: 21rpx; line-height: 68rpx; }
 .galaxy-share-button::after { border: 0; }
 .galaxy-tip { margin-top: 16rpx; color: #718097; font-size: 18rpx; text-align: center; }
+.galaxy-preview-mask { position: fixed; z-index: 20; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: flex-end; padding: 28rpx; box-sizing: border-box; background: rgba(4,8,15,.62); }
+.galaxy-preview { width: 100%; padding: 30rpx; border: 1rpx solid rgba(225,189,130,.2); border-radius: 26rpx; box-sizing: border-box; box-shadow: 0 18rpx 70rpx rgba(0,0,0,.35); }
+.galaxy-preview-kicker { color: #c6a572; font-size: 17rpx; letter-spacing: 3rpx; }
+.galaxy-preview-word { margin-top: 12rpx; color: #f4ead7; font: 600 42rpx/1.2 Georgia,serif; }
+.galaxy-preview-meaning { margin-top: 12rpx; color: #e8ecf3; font-size: 28rpx; line-height: 1.5; }
+.galaxy-preview-topic { margin-top: 10rpx; color: #9da9bb; font-size: 20rpx; }
+.galaxy-preview-actions { display: flex; gap: 14rpx; margin-top: 26rpx; }
+.galaxy-preview-actions button { flex: 1; min-width: 0; height: 72rpx; margin: 0; border-radius: 16rpx; font-size: 22rpx; line-height: 72rpx; }
+.galaxy-preview-actions button::after { border: 0; }
+.galaxy-preview-close { border: 1rpx solid rgba(225,232,243,.14); background: rgba(255,255,255,.045); color: #b9c3d1; }
+.galaxy-preview-open { background: #d8b77f; color: #1a2230; }

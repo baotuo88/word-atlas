@@ -12,7 +12,7 @@ const STATE_COLORS = { new: "#77869e", seen: "#91a9c6", learning: "#83d3cf", mas
 const FRAME_INTERVAL = 80;
 
 Page({
-  data: { loading: true, loadError: false, total: 0, lit: 0, motionEnabled: true, themeClass: "theme-dark" },
+  data: { loading: true, loadError: false, total: 0, lit: 0, motionEnabled: true, themeClass: "theme-dark", quickStar: null },
 
   onShow() {
     this.visible = true;
@@ -223,11 +223,21 @@ Page({
     const point = findNearestGalaxyPoint(this.points, this.view, x, y, 22);
     if (point) {
       playCue("fly");
-      wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(point.id)}` });
+      const entry = this.words.find((word) => word.id === point.id);
+      this.setData({ quickStar: entry ? { id: entry.id, word: entry.word, meaning: entry.meaning || "", topic: entry.topic || point.topic || "" } : { id: point.id, word: point.word, meaning: "", topic: point.topic || "" } });
     }
   },
 
   touchCancel() { this.drag = null; },
+
+  closeQuickStar() { this.setData({ quickStar: null }); },
+  stopQuickStarTap() {},
+  openQuickStar() {
+    const point = this.data.quickStar;
+    if (!point?.id) return;
+    this.setData({ quickStar: null });
+    wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(point.id)}` });
+  },
 
   zoomIn() { this.view.zoom = Math.min(2.2, this.view.zoom * 1.2); this.drawField(); playCue("tap"); },
   zoomOut() { this.view.zoom = Math.max(0.55, this.view.zoom / 1.2); this.drawField(); playCue("tap"); },

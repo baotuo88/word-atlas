@@ -30,6 +30,15 @@
     <button class="galaxy-share-button" bindtap="createPoster">生成星图海报</button>
     <button class="galaxy-share-button" open-type="share">分享星图页面</button>
   </view>
-  <view class="galaxy-tip">轻触一颗星可打开对应词条</view>
+  <view class="galaxy-tip">轻触星星预览单词 · 拖动旋转 · 按钮可飞向已点亮星星</view>
+  <view wx:if="{{quickStar}}" class="galaxy-preview-mask" bindtap="closeQuickStar">
+    <view class="galaxy-preview card" catchtap="stopQuickStarTap">
+      <view class="galaxy-preview-kicker">WORD IN YOUR UNIVERSE</view>
+      <view class="galaxy-preview-word">{{quickStar.word}}</view>
+      <view wx:if="{{quickStar.meaning}}" class="galaxy-preview-meaning">{{quickStar.meaning}}</view>
+      <view wx:if="{{quickStar.topic}}" class="galaxy-preview-topic">{{quickStar.topic}}</view>
+      <view class="galaxy-preview-actions"><button class="galaxy-preview-close" bindtap="closeQuickStar">继续看星图</button><button class="galaxy-preview-open" bindtap="openQuickStar">打开词卡　→</button></view>
+    </view>
+  </view>
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

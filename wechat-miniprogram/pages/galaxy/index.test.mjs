@@ -208,7 +208,7 @@ test("galaxy can fly to a learned star and reports the selected word", async () 
   assert.deepEqual(toasts.at(-1), { title: "飞到「moon」", icon: "none", duration: 1200 });
 });
 
-test("animated stars still open their word and dragging does not open a word", async () => {
+test("touching a star previews its word, opening the preview navigates, and dragging does not select", async () => {
   const { page, navigations, open, advance } = createPage();
   await open();
   advance(400);
@@ -216,6 +216,9 @@ test("animated stars still open their word and dragging does not open a word", a
   const touch = { clientX: projected.x, clientY: projected.y + 60 };
   page.touchStart({ touches: [touch] });
   page.touchEnd({ changedTouches: [touch] });
+  assert.deepEqual(page.data.quickStar, { id: "star & sky", word: "star", meaning: "", topic: "space" });
+  assert.deepEqual(navigations, []);
+  page.openQuickStar();
   assert.deepEqual(navigations, ["/pages/word/index?id=star%20%26%20sky"]);
   page.touchStart({ touches: [touch] });
   page.touchMove({ touches: [{ clientX: touch.clientX + 40, clientY: touch.clientY }] });
