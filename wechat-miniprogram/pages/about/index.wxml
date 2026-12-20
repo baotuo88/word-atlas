@@ -1,4 +1,5 @@
 <view class="page-wrap about-page {{themeClass}}">
+  <navigator class="global-search-entry" url="/pages/search/index" hover-class="global-search-hover" aria-label="全局搜索词库"><text class="global-search-icon">⌕</text><text class="global-search-label">全局搜索</text><text class="global-search-hint">英文 / 中文 / 例句　›</text></navigator>
   <view class="about-hero card">
     <view class="about-mark">✦</view>
     <view class="about-kicker">ABOUT BAOTUO ENGLISH</view>

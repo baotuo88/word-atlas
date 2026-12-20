@@ -1,0 +1,28 @@
+.search-heading { font-size: 38rpx; font-weight: 700; }
+.search-caption { margin-top: 12rpx; color: #a8b2c1; font-size: 23rpx; line-height: 1.6; }
+.search-input-row { display: flex; align-items: center; gap: 14rpx; margin-top: 28rpx; padding: 18rpx; }
+.search-symbol { color: #e6b978; font-size: 42rpx; }
+.search-input { flex: 1; min-width: 0; height: 60rpx; font-size: 27rpx; }
+.search-placeholder { color: #8290a5; }
+.search-clear { width: 64rpx; height: 64rpx; flex-shrink: 0; padding: 0; background: transparent; color: #a8b2c1; font-size: 38rpx; line-height: 64rpx; }
+.search-summary { margin-top: 25rpx; color: #c9b28f; font-size: 23rpx; line-height: 1.7; }
+.search-hint { margin-top: 14rpx; color: #92a0b5; font-size: 22rpx; line-height: 1.7; }
+.search-results { margin-top: 24rpx; overflow: hidden; }
+.search-result { padding: 24rpx; border-bottom: 1rpx solid rgba(208,221,242,.1); }
+.search-result:last-child { border-bottom: 0; }
+.search-result-hover { background: rgba(230,185,120,.1); }
+.search-result-top { display: flex; align-items: center; gap: 18rpx; }
+.search-word { flex: 1; min-width: 0; overflow-wrap: break-word; font-family: Georgia,serif; font-size: 34rpx; }
+.search-level { padding: 4rpx 12rpx; border-radius: 8rpx; background: rgba(230,185,120,.1); color: #e6b978; font-size: 20rpx; }
+.search-arrow { color: #8290a5; font-size: 36rpx; }
+.search-ipa { margin-top: 5rpx; color: #8290a5; font-size: 22rpx; }
+.search-meaning { margin-top: 10rpx; line-height: 1.6; }
+.search-example { margin-top: 12rpx; color: #a8b2c1; font-size: 23rpx; line-height: 1.6; }
+.search-status, .search-empty { margin-top: 28rpx; padding: 28rpx 20rpx; text-align: center; }
+.search-empty button { margin-top: 22rpx; }
+.search-more { margin-top: 22rpx; }
+.search-attribution { margin-top: 28rpx; color: #8290a5; font-size: 19rpx; text-align: center; }
+.theme-light .search-heading, .theme-light .search-word, .theme-light .search-meaning { color: #182033; }
+.theme-light .search-caption, .theme-light .search-hint, .theme-light .search-example, .theme-light .search-ipa, .theme-light .search-attribution { color: #667085; }
+.theme-light .search-summary, .theme-light .search-level, .theme-light .search-symbol { color: #815f32; }
+.theme-light .search-result { border-color: rgba(24,32,51,.1); }

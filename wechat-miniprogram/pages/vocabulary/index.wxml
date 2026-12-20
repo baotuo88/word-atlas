@@ -2,6 +2,7 @@
   <view class="page-kicker">YOUR WORD COLLECTION</view>
   <view class="page-title">我的词库</view>
   <view class="page-subtitle">{{source === 'remote' ? '完整词库' : '离线演示词库'}} · 已认识 {{learned}} 个词</view>
+  <navigator class="global-search-entry" url="/pages/search/index" hover-class="global-search-hover" aria-label="全局搜索词库"><text class="global-search-icon">⌕</text><text class="global-search-label">全局搜索</text><text class="global-search-hint">英文 / 中文 / 例句　›</text></navigator>
   <view class="starmap-toggle" bindtap="toggleStarMap">
     <view><text class="starmap-symbol">✦</text><text>词汇星图</text><text class="starmap-count">{{starTopics.length}} 个主题</text></view>
     <text>{{showStarMap ? '收起 −' : '展开 +'}}</text>

@@ -4,6 +4,8 @@
     <view class="page-title">{{mode === 'speaking' ? '把英语，大声说出来。' : '让手，也记住它们。'}}</view>
     <view class="page-subtitle">{{mode === 'speaking' ? '跟读真实例句，录下声音并回听，练习数据保存在本机。' : '练习拼写和表达，不会改变记忆复习进度。'}}</view>
 
+    <navigator class="global-search-entry" url="/pages/search/index" hover-class="global-search-hover" aria-label="全局搜索词库"><text class="global-search-icon">⌕</text><text class="global-search-label">全局搜索</text><text class="global-search-hint">英文 / 中文 / 例句　›</text></navigator>
+
     <view class="section-title">选择练习方式</view>
     <view class="mode-list">
       <view wx:for="{{modes}}" wx:key="id" class="mode-card {{mode === item.id ? 'mode-active' : ''}}" data-mode="{{item.id}}" bindtap="chooseMode">

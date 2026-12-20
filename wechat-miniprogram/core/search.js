@@ -12,7 +12,7 @@ function matchSense(word, query) {
     if (at < 0) return;
     let score = bare === query ? 900 : at === 0 ? 700 : 450 - Math.min(100, at);
     score -= index * 30 + Math.min(60, bare.length * 0.8);
-    if (!best || score > best.score) best = { score };
+    if (!best || score > best.score) best = { score, sense };
   });
   return best;
 }
@@ -56,7 +56,10 @@ function searchAtlas(words, raw, limit = 5000) {
   const hits = [];
   for (const word of words) {
     let score = 0;
-    if (chinese) score = matchSense(word, query)?.score || 0;
+    if (chinese) {
+      score = matchSense(word, query)?.score || 0;
+      if (!score && (word.exampleZh || "").includes(query)) score = 60;
+    }
     else {
       const value = (word.word || "").toLowerCase();
       if (value === query) score = 1000;

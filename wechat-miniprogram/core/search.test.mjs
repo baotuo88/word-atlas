@@ -29,3 +29,13 @@ test("English search ranks exact words and recovers adjacent transpositions", ()
 test("example text remains searchable after spelling lookup", () => {
   assert.equal(searchAtlas(words, "runs through")[0].id, "river");
 });
+
+test("search exposes the matching later sense and ranks meanings above translated examples", () => {
+  const catalog = [
+    { id: "boat", word: "boat", meaning: "n. 船", exampleZh: "船正在河流中航行。" },
+    ...words,
+  ];
+  assert.equal(matchSense(words[0], "缠绕").sense, "v. 缠绕");
+  assert.deepEqual(searchAtlas(catalog, "河流").map((word) => word.id), ["river", "boat"]);
+  assert.equal(searchAtlas(catalog, "航行")[0].id, "boat");
+});

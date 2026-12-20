@@ -8,7 +8,8 @@
     "pages/placement/index",
     "pages/galaxy/index",
     "pages/word/index",
-    "pages/about/index"
+    "pages/about/index",
+    "pages/search/index"
   ],
   "window": {
     "navigationBarTitleText": "宝拓开口说英语",

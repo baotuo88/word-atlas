@@ -4,6 +4,8 @@
     <view class="profile-heading"><view class="page-kicker">YOUR LEARNING SPACE</view><view class="profile-title">我的学习</view><view class="profile-caption">每一份坚持，都值得被记录。</view></view>
   </view>
 
+  <navigator class="global-search-entry" url="/pages/search/index" hover-class="global-search-hover" aria-label="全局搜索词库"><text class="global-search-icon">⌕</text><text class="global-search-label">全局搜索</text><text class="global-search-hint">英文 / 中文 / 例句　›</text></navigator>
+
   <view class="summary-card">
     <view class="summary-main"><view class="summary-number">{{streak}}</view><view><view class="summary-label">连续学习</view><view class="summary-unit">天</view></view></view>
     <view class="summary-divider"></view>
