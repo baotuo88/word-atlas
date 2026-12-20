@@ -1,12 +1,21 @@
 const { loadProgress } = require("../../services/progress");
 const { loadVocabulary } = require("../../services/atlas");
 const { playCue } = require("../../services/sfx");
+const { sharePoster } = require("../../services/poster");
 const { findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
 
 const STATE_COLORS = { new: "#77869e", seen: "#91a9c6", learning: "#83d3cf", mastered: "#f1c77f" };
 
 Page({
   data: { loading: true, total: 0, lit: 0 },
+
+  onShareAppMessage() {
+    const { lit, total } = this.data;
+    return {
+      title: total ? `我的词汇星图已点亮 ${lit} / ${total} 颗星` : "来点亮你的词汇星图｜宝拓开口说英语",
+      path: "/pages/galaxy/index",
+    };
+  },
 
   onLoad() {
     this.view = { yaw: 0.25, pitch: 0.18, zoom: 1, width: 0, height: 0, radius: 0 };
@@ -123,4 +132,16 @@ Page({
   zoomIn() { this.view.zoom = Math.min(2.2, this.view.zoom * 1.2); this.drawField(); playCue("tap"); },
   zoomOut() { this.view.zoom = Math.max(0.55, this.view.zoom / 1.2); this.drawField(); playCue("tap"); },
   resetView() { this.view.yaw = 0.25; this.view.pitch = 0.18; this.view.zoom = 1; this.drawField(); playCue("fly"); },
+
+  createPoster() {
+    const { lit, total } = this.data;
+    sharePoster(this, {
+      kind: "result",
+      title: "我的词汇星图",
+      subtitle: `${lit} / ${total} 颗星已点亮`,
+      primary: "拖动旋转星空，继续点亮新的词汇",
+      secondary: "每学会一个词，就点亮一颗星。",
+      extra: "宝拓开口说英语 · Word Atlas",
+    });
+  },
 });

@@ -19,5 +19,10 @@
     <button bindtap="resetView">回到全景</button>
     <button bindtap="zoomIn" aria-label="放大">＋</button>
   </view>
+  <view class="galaxy-share-row">
+    <button class="galaxy-share-button" bindtap="createPoster">生成星图海报</button>
+    <button class="galaxy-share-button" open-type="share">分享星图页面</button>
+  </view>
   <view class="galaxy-tip">轻触一颗星可打开对应词条</view>
 </view>
+<canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>
