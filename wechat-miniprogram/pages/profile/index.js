@@ -7,7 +7,7 @@ const { downloadOfflineAtlas } = require("../../services/atlas");
 const { loadSettings, updateSettings } = require("../../services/settings");
 const { clearOfflineAudioPack, clearOfflineMediaPack, listOfflineAudioPacks, listOfflineMediaPacks, startOfflineAudioPack, startOfflineMediaPack } = require("../../services/media");
 const { setAmbience, setVolume } = require("../../services/ambience");
-const { primeCues } = require("../../services/sfx");
+const { playCue, primeCues } = require("../../services/sfx");
 const { makeWebBackup, readBackup } = require("../../services/backup");
 const { applyTheme } = require("../../services/theme");
 const OFFLINE_ATLAS_KEY = "baotuo:offline-atlas-complete";
@@ -76,6 +76,7 @@ Page({
     accent: "uk",
     autoplay: true,
     sfx: true,
+    splash: true,
     audioPacks: [],
     audioPackIndex: 0,
     audioDownloading: false,
@@ -155,7 +156,7 @@ Page({
 
   changePreference(event) {
     const key = event.currentTarget.dataset.key;
-    if (!["autoplay", "sfx", "spell"].includes(key)) return;
+    if (!["autoplay", "sfx", "spell", "splash"].includes(key)) return;
     const settings = updateSettings({ [key]: Boolean(event.detail.value) });
     this.setData({ [key]: settings[key] });
     if (key !== "sfx" || settings.sfx) playCue("tap");

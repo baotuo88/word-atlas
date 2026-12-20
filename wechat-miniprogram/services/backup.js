@@ -63,7 +63,7 @@ function makeWebBackup(progress, settings, exportedAt = new Date().toISOString()
       dataset: "open",
       ambience: settings.ambience || "off",
       ambienceVolume: Number.isFinite(settings.ambienceVolume) ? settings.ambienceVolume : 0.45,
-      splash: true,
+      splash: settings.splash !== false,
     },
   };
 }
@@ -135,6 +135,7 @@ function fromWebBackup(backup) {
       accent: settings.accent === "us" ? "us" : "uk",
       autoplay: settings.autoplay !== false,
       sfx: settings.sfx !== false,
+      splash: settings.splash !== false,
       spell: Boolean(settings.spell),
       theme: settings.theme === "light" ? "light" : "dark",
       ambience: settings.ambience || "off",

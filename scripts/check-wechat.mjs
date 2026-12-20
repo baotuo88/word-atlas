@@ -13,6 +13,40 @@ new Function("module", seedText)(seedModule);
 const seed = seedModule.exports;
 const errors = [];
 
+const visited = new Set();
+function checkRuntimeModule(file) {
+  if (visited.has(file)) return;
+  visited.add(file);
+  const relative = path.relative(mini, file).split(path.sep).join("/");
+  if (relative.startsWith("../")) {
+    errors.push(`Runtime module is outside the Mini Program bundle: ${relative}`);
+    return;
+  }
+  if (!fs.existsSync(file)) {
+    errors.push(`Missing runtime module ${relative}`);
+    return;
+  }
+  const ignored = (project.packOptions?.ignore || []).some((item) =>
+    item.type === "folder" ? relative === item.value || relative.startsWith(`${item.value}/`) : item.type === "file" && relative === item.value,
+  );
+  if (ignored) errors.push(`Runtime module is excluded by project.config.json: ${relative}`);
+  if (!file.endsWith(".js")) return;
+  const source = fs.readFileSync(file, "utf8");
+  for (const match of source.matchAll(/\brequire\(\s*["'](\.[^"']+)["']\s*\)/g)) {
+    const target = path.resolve(path.dirname(file), match[1]);
+    const resolved = [target, `${target}.js`, `${target}.json`, path.join(target, "index.js")]
+      .find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile());
+    if (!resolved) errors.push(`Missing runtime dependency ${match[1]} imported by ${relative}`);
+    else checkRuntimeModule(resolved);
+  }
+}
+
+checkRuntimeModule(path.join(mini, "app.js"));
+for (const page of app.pages || []) checkRuntimeModule(path.join(mini, `${page}.js`));
+for (const name of ["burst", "door", "voice"]) {
+  if (!fs.existsSync(path.join(mini, "audio", `splash-${name}.mp3`))) errors.push(`Missing bundled splash audio ${name}`);
+}
+
 if (project.miniprogramRoot !== "wechat-miniprogram/") errors.push("project.config.json miniprogramRoot does not point to wechat-miniprogram/");
 if (!Array.isArray(app.pages) || app.pages.length === 0) errors.push("app.json must define at least one page");
 if (new Set(app.pages || []).size !== (app.pages || []).length) errors.push("app.json must not register a page more than once");
@@ -37,5 +71,5 @@ if (errors.length) {
   console.error(errors.map((error) => `- ${error}`).join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`WeChat Mini Program scaffold is valid (${app.pages.length} pages, ${seed.length} demo words).`);
+  console.log(`WeChat Mini Program scaffold is valid (${app.pages.length} pages, ${seed.length} demo words, ${visited.size} runtime modules checked).`);
 }

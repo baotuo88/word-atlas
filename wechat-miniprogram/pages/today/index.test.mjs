@@ -30,6 +30,8 @@ test("onboarding keeps the answer goal separate from the daily new-word target",
       updateSettings: (value) => { settingsUpdate = value; },
     },
     "../../services/theme": { applyTheme: () => "theme-dark" },
+    "../../services/splash": {},
+    "../../services/splash-audio": {},
   };
   const source = fs.readFileSync(path.join(pageDir, "index.js"), "utf8");
   new Function("Page", "require", "getApp", source)(

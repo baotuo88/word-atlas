@@ -1,6 +1,6 @@
 const STORAGE_KEY = "baotuo:settings";
 
-const DEFAULTS = { accent: "uk", autoplay: true, sfx: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false };
+const DEFAULTS = { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false };
 const AMBIENCE_IDS = ["off", "stars", "rain", "sea", "forest", "fire", "voyage", "cafe"];
 
 function loadSettings() {
@@ -12,6 +12,7 @@ function loadSettings() {
     accent: saved.accent === "us" ? "us" : DEFAULTS.accent,
     autoplay: typeof saved.autoplay === "boolean" ? saved.autoplay : DEFAULTS.autoplay,
     sfx: typeof saved.sfx === "boolean" ? saved.sfx : DEFAULTS.sfx,
+    splash: typeof saved.splash === "boolean" ? saved.splash : DEFAULTS.splash,
     spell: typeof saved.spell === "boolean" ? saved.spell : DEFAULTS.spell,
     theme: saved.theme === "light" ? "light" : DEFAULTS.theme,
     ambience: AMBIENCE_IDS.includes(saved.ambience) ? saved.ambience : DEFAULTS.ambience,
@@ -26,6 +27,7 @@ function updateSettings(patch) {
   if (settings.accent !== "uk" && settings.accent !== "us") settings.accent = DEFAULTS.accent;
   settings.autoplay = Boolean(settings.autoplay);
   settings.sfx = Boolean(settings.sfx);
+  settings.splash = Boolean(settings.splash);
   settings.spell = Boolean(settings.spell);
   settings.theme = settings.theme === "light" ? "light" : "dark";
   if (!AMBIENCE_IDS.includes(settings.ambience)) settings.ambience = DEFAULTS.ambience;

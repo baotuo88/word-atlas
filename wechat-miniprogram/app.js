@@ -9,7 +9,8 @@ App({
     progress: null,
   },
 
-  onLaunch() {
+  onLaunch(options = {}) {
+    this.globalData.skipSplash = Boolean(options.path && options.path !== "pages/today/index");
     this.globalData.progress = loadProgress();
     applyTheme();
     if (loadSettings().sfx) primeCues();

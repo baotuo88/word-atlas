@@ -1,4 +1,24 @@
 <view class="page-wrap home-page {{themeClass}}">
+  <view wx:if="{{showSplash}}" class="splash is-{{splashPhase}}" bindtap="openSplash" catchtouchmove="preventSplashScroll" role="dialog" aria-label="欢迎打开雅思大门，点击进入学习">
+    <view class="splash-door splash-door-left"></view>
+    <view class="splash-door splash-door-right"></view>
+    <view class="splash-light"></view>
+    <view class="splash-particles" aria-hidden="true">
+      <view wx:for="{{splashParticles}}" wx:key="id" class="splash-particle" style="{{item.style}}"></view>
+    </view>
+    <view class="splash-brand">
+      <view class="splash-compass">✦</view>
+      <view class="splash-title">词光</view>
+      <view class="splash-wordmark">WORD ATLAS</view>
+      <view class="splash-subtitle">宝拓开口说英语</view>
+    </view>
+    <view class="splash-copy">
+      <view class="splash-tag">欢迎打开雅思大门</view>
+      <button class="splash-enter" catchtap="openSplash">进入学习　→</button>
+      <view class="splash-hint">轻触屏幕，开启今天的词汇旅程</view>
+    </view>
+    <button class="splash-skip" catchtap="skipSplash" aria-label="静音跳过开屏">跳过</button>
+  </view>
   <view class="home-top">
     <view>
       <view class="greeting">{{greeting}}，</view>

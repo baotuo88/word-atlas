@@ -88,6 +88,10 @@
     <switch checked="{{sfx}}" data-key="sfx" bindchange="changePreference" color="#e6b978" />
   </view>
   <view class="setting-row card level-setting">
+    <view><view class="setting-title">每日开屏动画</view><view class="setting-hint">每天首次进入首页时展示，跳过时不播放欢迎音效</view></view>
+    <switch checked="{{splash}}" data-key="splash" bindchange="changePreference" color="#e6b978" />
+  </view>
+  <view class="setting-row card level-setting">
     <view><view class="setting-title">浅色主题</view><view class="setting-hint">关闭后使用深色星空主题</view></view>
     <switch checked="{{theme === 'light'}}" bindchange="changeTheme" color="#e6b978" />
   </view>

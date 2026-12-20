@@ -76,3 +76,11 @@ test("keeps accepting native mini backups and rejects other datasets", () => {
     app: "word-atlas", version: 2, progress: { version: 2, datasetId: "private", cards: {} },
   }), /其他词库/);
 });
+
+test("preserves the splash switch through web-compatible backup and restore", () => {
+  const backup = makeWebBackup(miniProgress, { splash: false });
+  assert.equal(backup.settings.splash, false);
+  assert.equal(fromWebBackup(backup).settings.splash, false);
+  delete backup.settings.splash;
+  assert.equal(fromWebBackup(backup).settings.splash, true);
+});

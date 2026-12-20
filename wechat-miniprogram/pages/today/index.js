@@ -6,6 +6,16 @@ const { playCue } = require("../../services/sfx");
 const { resolveMediaSource } = require("../../services/media");
 const { loadSettings, updateSettings } = require("../../services/settings");
 const { applyTheme } = require("../../services/theme");
+const { markSplashSeen, shouldShowSplash } = require("../../services/splash");
+const { playSplashAudio, stopSplashAudio } = require("../../services/splash-audio");
+
+const SPLASH_PARTICLES = Array.from({ length: 48 }, (_, index) => {
+  const angle = index * 2.399963;
+  const radius = 55 + (index % 7) * 27;
+  const x = Math.round(Math.cos(angle) * radius);
+  const y = Math.round(Math.sin(angle) * radius);
+  return { id: index, style: `left:${50 + x / 6}%;top:${47 + y / 8}%;--start-x:${x * 3}rpx;--start-y:${y * 3}rpx;--scatter-x:${x * 4}rpx;--scatter-y:${y * 4}rpx;animation-delay:${index % 6 * 70}ms;` };
+});
 
 Page({
   data: {
@@ -26,6 +36,9 @@ Page({
     activeSession: null,
     demoMode: true,
     showOnboarding: false,
+    showSplash: false,
+    splashPhase: "gather",
+    splashParticles: SPLASH_PARTICLES,
     onboardingLevel: "A2",
     onboardingDailyNew: 10,
     onboardingLevels: [
@@ -46,6 +59,7 @@ Page({
     const progress = loadProgress();
     this.progress = progress;
     const settings = loadSettings();
+    const showSplash = shouldShowSplash(getApp().globalData.skipSplash);
     getApp().globalData.progress = progress;
     const hour = new Date().getHours();
     const greeting = hour < 11 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
@@ -75,11 +89,20 @@ Page({
       favoriteCount: progress.favoriteIds.length,
       dailyWord,
       activeSession: progress.session,
-      showOnboarding: !settings.onboarded,
+      showSplash,
+      splashPhase: "gather",
+      showOnboarding: !showSplash && !settings.onboarded,
       onboardingLevel: progress.startLevel === "all" ? "A2" : progress.startLevel,
       onboardingDailyNew: settings.dailyNew,
       week,
     });
+    if (showSplash) {
+      this.setSplashTabBar(true);
+      this.splashTimer = setTimeout(() => {
+        this.splashTimer = null;
+        if (this.data.showSplash) this.setData({ splashPhase: "ready" });
+      }, 2100);
+    }
     loadVocabulary().then((catalog) => {
       if (!catalog.words.length) return;
       const featuredWord = catalog.words[((dayNumber % catalog.words.length) + catalog.words.length) % catalog.words.length];
@@ -96,6 +119,49 @@ Page({
       });
     }).catch((error) => console.warn("加载每日词汇失败", error));
   },
+
+  setSplashTabBar(hidden) {
+    const update = hidden ? wx.hideTabBar : wx.showTabBar;
+    if (typeof update === "function") update.call(wx, { animation: false, fail() {} });
+  },
+
+  openSplash() { this.enterSplash(true); },
+  skipSplash() { this.enterSplash(false); },
+  preventSplashScroll() {},
+
+  enterSplash(sound) {
+    if (!this.data.showSplash || this.data.splashPhase === "open") return;
+    clearTimeout(this.splashTimer);
+    this.splashTimer = null;
+    markSplashSeen();
+    if (sound) playSplashAudio();
+    if (!sound) {
+      this.finishSplash();
+      return;
+    }
+    this.setData({ splashPhase: "open" });
+    this.splashTimer = setTimeout(() => {
+      this.splashTimer = null;
+      this.finishSplash();
+    }, 1900);
+  },
+
+  finishSplash() {
+    this.setData({ showSplash: false, showOnboarding: !loadSettings().onboarded });
+    this.setSplashTabBar(false);
+  },
+
+  onHide() {
+    clearTimeout(this.splashTimer);
+    this.splashTimer = null;
+    stopSplashAudio();
+    if (this.data.showSplash) {
+      this.setSplashTabBar(false);
+      this.setData({ showSplash: false, showOnboarding: false });
+    }
+  },
+
+  onUnload() { this.onHide(); },
 
   startLearning() {
     playCue("start");
