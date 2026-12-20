@@ -1,11 +1,12 @@
 const { favoriteWord, loadProgress, markWordKnown } = require("../../services/progress");
-const { loadWordEntry } = require("../../services/atlas");
+const { loadVocabulary, loadWordEntry } = require("../../services/atlas");
 const { playAudio } = require("../../services/audio");
 const { resolveMediaSource } = require("../../services/media");
 const { loadSettings } = require("../../services/settings");
 const { sharePoster } = require("../../services/poster");
 const { playCue } = require("../../services/sfx");
 const { applyTheme } = require("../../services/theme");
+const { resolveWordRelations } = require("../../core/word-relations");
 
 Page({
   data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark" },
@@ -14,6 +15,8 @@ Page({
     this.wordId = decodeURIComponent(options.id || "");
     this.loadDetails();
   },
+
+  onUnload() { this.unloaded = true; this.relationRequestId = (this.relationRequestId || 0) + 1; },
 
   onShow() {
     this.setData({ themeClass: applyTheme() });
@@ -43,14 +46,23 @@ Page({
   },
 
   async loadDetails() {
+    const requestId = (this.relationRequestId || 0) + 1;
+    this.relationRequestId = requestId;
+    this.unloaded = false;
     this.setData({ loading: true, loadError: false });
     try {
       this.word = await loadWordEntry(this.wordId);
       if (this.word?.image) this.word.image = resolveMediaSource(this.word.image);
       if (!this.word) throw new Error("Word not found");
+      this.word = { ...this.word, ...resolveWordRelations(this.word, []) };
       wx.setNavigationBarTitle({ title: this.word.word });
       this.refresh();
       this.setData({ loading: false });
+      loadVocabulary().then((catalog) => {
+        if (this.unloaded || requestId !== this.relationRequestId || !this.word) return;
+        this.word = { ...this.word, ...resolveWordRelations(this.word, catalog.words) };
+        this.setData({ word: this.word });
+      }).catch((error) => console.warn("加载关联词条失败", error));
       const settings = loadSettings();
       if (settings.autoplay) {
         const audio = settings.accent === "us" ? (this.word.audioUs || this.word.audioUk) : (this.word.audioUk || this.word.audioUs);
@@ -101,6 +113,12 @@ Page({
   playExample(event) {
     const second = event.currentTarget.dataset.second === "true";
     playAudio(second ? this.word.audioExample2 : this.word.audioExample);
+  },
+
+  openRelatedWord(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(id)}` });
   },
 
   retry() { this.loadDetails(); },

@@ -20,6 +20,10 @@
 .extra-heading { margin-bottom: 10rpx; color: #e3c08b; font-size: 20rpx; }
 .sense-row,.extra-line { margin-top: 8rpx; color: #a5b0c0; font-size: 19rpx; line-height: 1.55; }
 .sense-row text,.extra-line text { margin-right: 10rpx; color: #7f8da2; }
+.extra-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2rpx 8rpx; }
+.extra-line .relation-link { display: inline; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #e1bd82; font-size: inherit; line-height: inherit; }
+.extra-line .relation-link::after { border: 0; }
+.relation-text { color: #a5b0c0 !important; }
 .tip-card { margin-top: 14rpx; padding: 17rpx; border-left: 3rpx solid #d7b37e; border-radius: 0 12rpx 12rpx 0; background: rgba(230,185,120,.06); color: #a9b3c2; font-size: 18rpx; line-height: 1.55; }
 .detail-state { margin-top: 180rpx; padding: 40rpx 22rpx; color: #aab5c5; text-align: center; }
 .detail-actions { display: flex; gap: 12rpx; margin-top: 23rpx; }

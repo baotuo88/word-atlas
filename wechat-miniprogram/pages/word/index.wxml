@@ -36,9 +36,9 @@
     <view wx:for="{{word.senses}}" wx:key="index" class="sense-row"><text>{{item.pos}}</text>{{item.zh}}</view>
   </view>
   <view wx:if="{{word.families.length || word.synonyms.length || word.antonyms.length}}" class="extra-card card">
-    <view wx:if="{{word.families.length}}" class="extra-line"><text>词族</text>{{word.familyText}}</view>
-    <view wx:if="{{word.synonyms.length}}" class="extra-line"><text>近义词</text>{{word.synonymText}}</view>
-    <view wx:if="{{word.antonyms.length}}" class="extra-line"><text>反义词</text>{{word.antonymText}}</view>
+    <view wx:if="{{word.familyLinks.length}}" class="extra-line"><text>词族</text><block wx:for="{{word.familyLinks}}" wx:key="label"><button wx:if="{{item.id}}" class="relation-link" data-id="{{item.id}}" bindtap="openRelatedWord">{{item.label}}</button><text wx:else class="relation-text">{{item.label}}</text></block></view>
+    <view wx:if="{{word.synonymLinks.length}}" class="extra-line"><text>近义词</text><block wx:for="{{word.synonymLinks}}" wx:key="label"><button wx:if="{{item.id}}" class="relation-link" data-id="{{item.id}}" bindtap="openRelatedWord">{{item.label}}</button><text wx:else class="relation-text">{{item.label}}</text></block></view>
+    <view wx:if="{{word.antonymLinks.length}}" class="extra-line"><text>反义词</text><block wx:for="{{word.antonymLinks}}" wx:key="label"><button wx:if="{{item.id}}" class="relation-link" data-id="{{item.id}}" bindtap="openRelatedWord">{{item.label}}</button><text wx:else class="relation-text">{{item.label}}</text></block></view>
   </view>
   <view wx:if="{{word.tip}}" class="tip-card">学习提示 · {{word.tip}}</view>
 
