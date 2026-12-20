@@ -1,4 +1,4 @@
-const { getCurrentStreak, getDueIds, getTodayAnswers, getTodayNewWords } = require("../../core/progress");
+const { getCurrentStreak, getDueIds, getTodayAnswers, getTodayNewWords, todayKey } = require("../../core/progress");
 const { loadProgress, updateStudyLevel } = require("../../services/progress");
 const { loadVocabulary } = require("../../services/atlas");
 const words = require("../../seed");
@@ -9,6 +9,8 @@ const { applyTheme } = require("../../services/theme");
 const { markSplashSeen, shouldShowSplash } = require("../../services/splash");
 const { playSplashAudio, stopSplashAudio } = require("../../services/splash-audio");
 const { createSplashParticleField } = require("../../services/splash-particles");
+const { createHomeGalaxyPreview } = require("../../services/home-galaxy");
+const { makeGalaxyPoints } = require("../../core/galaxy");
 
 const SPLASH_PARTICLES = Array.from({ length: 48 }, (_, index) => {
   const angle = index * 2.399963;
@@ -61,9 +63,13 @@ Page({
   },
 
   onShow() {
+    this.homeGalaxyVisible = true;
+    this.homeGalaxyPreview?.start();
     this.setData({ themeClass: applyTheme() });
     const progress = loadProgress();
     this.progress = progress;
+    this.homeGalaxyWords = words;
+    this.refreshHomeGalaxy();
     const settings = loadSettings();
     const showSplash = shouldShowSplash(getApp().globalData.skipSplash);
     getApp().globalData.progress = progress;
@@ -132,7 +138,48 @@ Page({
         }),
         featuredTopics: (catalog.topics || []).slice(0, 6).map(([key, label]) => ({ key, label })),
       });
+      this.homeGalaxyWords = catalog.words;
+      this.refreshHomeGalaxy();
     }).catch((error) => console.warn("加载每日词汇失败", error));
+  },
+
+  onReady() { this.setupHomeGalaxy(); },
+
+  setupHomeGalaxy() {
+    if (this.homeGalaxyPreview || typeof wx.createSelectorQuery !== "function") return;
+    wx.createSelectorQuery().in(this).select("#home-galaxy-canvas").fields({ node: true, size: true }).exec((result) => {
+      if (this.homeGalaxyPreview || this.unloaded) return;
+      const canvas = result?.[0]?.node;
+      if (!canvas) return;
+      const width = result[0].width;
+      const height = result[0].height;
+      const dpr = wx.getSystemInfoSync?.().pixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.getContext("2d")?.scale(dpr, dpr);
+      this.homeGalaxyPreview = createHomeGalaxyPreview(canvas, { width, height, points: [] });
+      this.refreshHomeGalaxy();
+      if (this.homeGalaxyVisible) this.homeGalaxyPreview.start();
+    });
+  },
+
+  refreshHomeGalaxy() {
+    if (!this.homeGalaxyPreview || !this.homeGalaxyWords) return;
+    const progress = this.progress || loadProgress();
+    const today = todayKey();
+    const start = new Date(`${today}T00:00:00`).getTime();
+    const highlightIds = new Set((progress.revlog || []).filter((entry) => entry.at >= start).map((entry) => entry.id));
+    const points = makeGalaxyPoints(this.homeGalaxyWords, progress).map((point) => ({ ...point, highlight: highlightIds.has(point.id) }));
+    this.homeGalaxyPreview.setPoints(points);
+  },
+
+  stopHomeGalaxy() {
+    this.homeGalaxyPreview?.stop();
+  },
+
+  destroyHomeGalaxy() {
+    this.homeGalaxyPreview?.destroy();
+    this.homeGalaxyPreview = null;
   },
 
   setSplashTabBar(hidden) {
@@ -190,6 +237,8 @@ Page({
   },
 
   onHide() {
+    this.homeGalaxyVisible = false;
+    this.stopHomeGalaxy();
     clearTimeout(this.splashTimer);
     this.splashTimer = null;
     stopSplashAudio();
@@ -200,7 +249,7 @@ Page({
     }
   },
 
-  onUnload() { this.onHide(); },
+  onUnload() { this.onHide(); this.unloaded = true; this.destroyHomeGalaxy(); },
 
   startLearning() {
     playCue("start");

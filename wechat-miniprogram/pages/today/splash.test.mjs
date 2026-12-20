@@ -20,7 +20,7 @@ function setup({ onboarded = false, enabled = true, deepLink = false } = {}) {
   const app = { globalData: { skipSplash: deepLink } };
   const dependencies = {
     "../../core/progress": {
-      getCurrentStreak: () => 0, getDueIds: () => [], getTodayAnswers: () => 0, getTodayNewWords: () => 0,
+      getCurrentStreak: () => 0, getDueIds: () => [], getTodayAnswers: () => 0, getTodayNewWords: () => 0, todayKey: () => "2026-12-21",
     },
     "../../services/progress": { loadProgress: () => progress },
     "../../services/atlas": { loadVocabulary: async () => ({ words: [] }) },
@@ -34,6 +34,8 @@ function setup({ onboarded = false, enabled = true, deepLink = false } = {}) {
       markSplashSeen() { seen = true; },
     },
     "../../services/splash-particles": { createSplashParticleField: () => null },
+    "../../services/home-galaxy": { createHomeGalaxyPreview: () => null },
+    "../../core/galaxy": { makeGalaxyPoints: () => [] },
     "../../services/splash-audio": {
       playSplashAudio() { sounds += 1; }, stopSplashAudio() { stops += 1; },
     },

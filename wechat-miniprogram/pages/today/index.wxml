@@ -104,6 +104,7 @@
 
   <view class="home-galaxy-card" bindtap="openGalaxy">
     <view class="home-galaxy-art" aria-hidden="true">
+      <canvas type="2d" id="home-galaxy-canvas" class="home-galaxy-canvas"></canvas>
       <view wx:for="{{galaxyStars}}" wx:key="*this" class="home-galaxy-star star-{{index}}"></view>
       <view class="home-galaxy-core">✦</view>
       <view class="home-galaxy-orbit orbit-one"></view>

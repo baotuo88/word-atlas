@@ -16,6 +16,7 @@ test("onboarding keeps the answer goal separate from the daily new-word target",
       getDueIds: () => [],
       getTodayAnswers: () => 4,
       getTodayNewWords: () => 3,
+      todayKey: () => "2026-12-21",
     },
     "../../services/progress": {
       loadProgress: () => progress,
@@ -32,6 +33,8 @@ test("onboarding keeps the answer goal separate from the daily new-word target",
     "../../services/theme": { applyTheme: () => "theme-dark" },
     "../../services/splash": {},
     "../../services/splash-particles": { createSplashParticleField: () => null },
+    "../../services/home-galaxy": { createHomeGalaxyPreview: () => null },
+    "../../core/galaxy": { makeGalaxyPoints: () => [] },
     "../../services/splash-audio": {},
   };
   const source = fs.readFileSync(path.join(pageDir, "index.js"), "utf8");
@@ -67,6 +70,8 @@ test("home galaxy card opens the interactive galaxy page", () => {
     "../../services/theme": { applyTheme() { return "theme-dark"; } },
     "../../services/splash": { shouldShowSplash() { return false; } },
     "../../services/splash-particles": { createSplashParticleField: () => null },
+    "../../services/home-galaxy": { createHomeGalaxyPreview: () => null },
+    "../../core/galaxy": { makeGalaxyPoints: () => [] },
     "../../services/splash-audio": { stopSplashAudio() {} },
   };
   new Function("Page", "require", "getApp", "wx", source)(
