@@ -36,6 +36,7 @@ function setup({ onboarded = false, enabled = true, deepLink = false } = {}) {
     "../../services/splash-particles": { createSplashParticleField: () => null },
     "../../services/home-galaxy": { createHomeGalaxyPreview: () => null },
     "../../core/galaxy": { makeGalaxyPoints: () => [] },
+    "../../core/daily-word": { selectDailyWord: (items) => items[0] || null },
     "../../services/splash-audio": {
       playSplashAudio() { sounds += 1; }, stopSplashAudio() { stops += 1; },
     },

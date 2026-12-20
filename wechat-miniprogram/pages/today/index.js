@@ -11,6 +11,7 @@ const { playSplashAudio, stopSplashAudio } = require("../../services/splash-audi
 const { createSplashParticleField } = require("../../services/splash-particles");
 const { createHomeGalaxyPreview } = require("../../services/home-galaxy");
 const { makeGalaxyPoints } = require("../../core/galaxy");
+const { selectDailyWord } = require("../../core/daily-word");
 
 const SPLASH_PARTICLES = Array.from({ length: 48 }, (_, index) => {
   const angle = index * 2.399963;
@@ -85,8 +86,7 @@ Page({
       const count = getTodayAnswers(progress, date);
       return { label: ["日", "一", "二", "三", "四", "五", "六"][date.getDay()], count, today: index === 6, height: count ? Math.max(8, Math.min(100, Math.round((count / Math.max(progress.dailyGoal, 10)) * 100))) : 4 };
     });
-    const dayNumber = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
-    const dailyWord = words[((dayNumber % words.length) + words.length) % words.length];
+    const dailyWord = selectDailyWord(words, todayKey(now));
     this.setData({
       greeting,
       dateLabel,
@@ -125,7 +125,7 @@ Page({
     }
     loadVocabulary().then((catalog) => {
       if (!catalog.words.length) return;
-      const featuredWord = catalog.words[((dayNumber % catalog.words.length) + catalog.words.length) % catalog.words.length];
+      const featuredWord = selectDailyWord(catalog.words, todayKey(now));
       this.setData({
         totalWords: Math.max(catalog.words.length, progress.seenIds.length),
         galaxyTotal: catalog.words.length,
