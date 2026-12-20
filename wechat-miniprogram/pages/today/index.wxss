@@ -62,6 +62,15 @@
 .mistake-shortcut text { color: #dfb77f; }
 .daily-word-card { position: relative; display: flex; overflow: hidden; min-height: 142rpx; align-items: center; gap: 17rpx; margin-top: 21rpx; padding: 12rpx 44rpx 12rpx 12rpx; border: 1rpx solid rgba(208,221,242,.1); border-radius: 22rpx; background: #19263a; }
 .daily-word-card image { width: 118rpx; height: 118rpx; flex: 0 0 118rpx; border-radius: 16rpx; background: #26354a; }
+.home-galaxy-card { position: relative; display: flex; min-height: 246rpx; box-sizing: border-box; overflow: hidden; margin-top: 26rpx; padding: 25rpx 22rpx; border: 1rpx solid rgba(230,185,120,.18); border-radius: 24rpx; background: radial-gradient(circle at 20% 45%,#293c57 0%,#1a2940 52%,#152238 100%); }
+.home-galaxy-art { position: relative; width: 205rpx; flex: 0 0 205rpx; min-height: 196rpx; }
+.home-galaxy-core { position: absolute; top: 50%; left: 50%; color: #f2d19b; font-size: 31rpx; text-shadow: 0 0 22rpx rgba(241,199,127,.9); transform: translate(-50%,-50%); }
+.home-galaxy-orbit { position: absolute; top: 50%; left: 50%; border: 1rpx solid rgba(225,197,143,.2); border-radius: 50%; transform: translate(-50%,-50%) rotate(-22deg); }
+.orbit-one { width: 158rpx; height: 76rpx; }.orbit-two { width: 188rpx; height: 98rpx; transform: translate(-50%,-50%) rotate(38deg); }
+.home-galaxy-star { position: absolute; width: 6rpx; height: 6rpx; border-radius: 50%; background: #a8c5d3; box-shadow: 0 0 9rpx rgba(161,203,221,.8); }
+.star-0 { top: 18%; left: 28%; }.star-1 { top: 28%; left: 70%; }.star-2 { top: 42%; left: 16%; }.star-3 { top: 55%; left: 84%; }.star-4 { top: 72%; left: 30%; }.star-5 { top: 83%; left: 65%; }.star-6 { top: 16%; left: 55%; background: #efc982; }.star-7 { top: 36%; left: 47%; }.star-8 { top: 63%; left: 55%; background: #efc982; }.star-9 { top: 77%; left: 14%; }.star-10 { top: 50%; left: 71%; }.star-11 { top: 29%; left: 12%; }.star-12 { top: 67%; left: 82%; }.star-13 { top: 89%; left: 43%; }.star-14 { top: 9%; left: 80%; }.star-15 { top: 47%; left: 40%; }
+.home-galaxy-copy { position: relative; z-index: 1; min-width: 0; padding: 17rpx 0 0 6rpx; }
+.home-galaxy-kicker { color: #c9aa79; font-size: 14rpx; letter-spacing: 3rpx; }.home-galaxy-title { margin-top: 8rpx; color: #f1eadf; font-family: Georgia,"Songti SC",serif; font-size: 29rpx; font-weight: 600; }.home-galaxy-stat { margin-top: 13rpx; color: #b0bdcd; font-size: 18rpx; }.home-galaxy-stat text { color: #f0cc92; font-size: 23rpx; font-weight: 650; }.home-galaxy-hint { margin-top: 8rpx; color: #8492a7; font-size: 16rpx; line-height: 1.45; }.home-galaxy-link { margin-top: 14rpx; color: #dfbb82; font-size: 18rpx; }
 .daily-word-copy { overflow: hidden; flex: 1; }
 .daily-word-kicker { color: #d3b17e; font-size: 14rpx; letter-spacing: 3rpx; }
 .daily-word-name { overflow: hidden; margin-top: 5rpx; color: #eee2ce; font-family: Georgia,serif; font-size: 27rpx; text-overflow: ellipsis; white-space: nowrap; }

@@ -16,6 +16,7 @@ const SPLASH_PARTICLES = Array.from({ length: 48 }, (_, index) => {
   const y = Math.round(Math.sin(angle) * radius);
   return { id: index, style: `left:${50 + x / 6}%;top:${47 + y / 8}%;--start-x:${x * 3}rpx;--start-y:${y * 3}rpx;--scatter-x:${x * 4}rpx;--scatter-y:${y * 4}rpx;animation-delay:${index % 6 * 70}ms;` };
 });
+const GALAXY_STARS = Array.from({ length: 16 }, (_, index) => index);
 
 Page({
   data: {
@@ -32,6 +33,9 @@ Page({
     dueCount: 0,
     newRemaining: 0,
     favoriteCount: 0,
+    galaxyLit: 0,
+    galaxyTotal: words.length,
+    galaxyToday: 0,
     dailyWord: null,
     activeSession: null,
     demoMode: true,
@@ -39,6 +43,7 @@ Page({
     showSplash: false,
     splashPhase: "gather",
     splashParticles: SPLASH_PARTICLES,
+    galaxyStars: GALAXY_STARS,
     onboardingLevel: "A2",
     onboardingDailyNew: 10,
     onboardingLevels: [
@@ -66,6 +71,8 @@ Page({
     const now = new Date();
     const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日 · ${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][now.getDay()]}`;
     const todayAnswers = getTodayAnswers(progress);
+    const galaxyLit = new Set([...(progress.seenIds || []), ...(progress.knownIds || [])]).size;
+    const galaxyToday = getTodayNewWords(progress);
     const week = Array.from({ length: 7 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - index));
       const count = getTodayAnswers(progress, date);
@@ -87,6 +94,9 @@ Page({
       dueCount: getDueIds(progress).length,
       newRemaining: Math.max(0, loadSettings().dailyNew - getTodayNewWords(progress)),
       favoriteCount: progress.favoriteIds.length,
+      galaxyLit,
+      galaxyTotal: words.length,
+      galaxyToday,
       dailyWord,
       activeSession: progress.session,
       showSplash,
@@ -108,6 +118,7 @@ Page({
       const featuredWord = catalog.words[((dayNumber % catalog.words.length) + catalog.words.length) % catalog.words.length];
       this.setData({
         totalWords: Math.max(catalog.words.length, progress.seenIds.length),
+        galaxyTotal: catalog.words.length,
         dailyWord: { ...featuredWord, image: resolveMediaSource(featuredWord.image) },
         demoMode: catalog.source !== "remote",
         levelCards: (catalog.cefr || []).map((level) => {
@@ -245,5 +256,10 @@ Page({
 
   openDailyWord() {
     if (this.data.dailyWord) wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(this.data.dailyWord.id)}` });
+  },
+
+  openGalaxy() {
+    playCue("fly");
+    wx.navigateTo({ url: "/pages/galaxy/index" });
   },
 });

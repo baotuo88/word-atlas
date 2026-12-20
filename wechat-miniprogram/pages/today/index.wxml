@@ -101,6 +101,22 @@
     <view wx:for="{{featuredTopics}}" wx:key="key" class="topic-shortcut" data-topic="{{item.label}}" bindtap="openTopic">{{item.label}}　›</view>
   </view>
 
+  <view class="home-galaxy-card" bindtap="openGalaxy">
+    <view class="home-galaxy-art" aria-hidden="true">
+      <view wx:for="{{galaxyStars}}" wx:key="*this" class="home-galaxy-star star-{{index}}"></view>
+      <view class="home-galaxy-core">✦</view>
+      <view class="home-galaxy-orbit orbit-one"></view>
+      <view class="home-galaxy-orbit orbit-two"></view>
+    </view>
+    <view class="home-galaxy-copy">
+      <view class="home-galaxy-kicker">YOUR WORD UNIVERSE</view>
+      <view class="home-galaxy-title">你的词汇星图</view>
+      <view class="home-galaxy-stat">已点亮 <text>{{galaxyLit}}</text> / {{galaxyTotal}} 颗星</view>
+      <view class="home-galaxy-hint">{{galaxyToday ? '今天新点亮 ' + galaxyToday + ' 颗，继续探索你的词汇宇宙。' : '学会一个词，就点亮一颗星。'}}</view>
+      <view class="home-galaxy-link">进入星图　→</view>
+    </view>
+  </view>
+
   <view class="daily-word-card" wx:if="{{dailyWord}}" bindtap="openDailyWord">
     <image src="{{dailyWord.image}}" mode="aspectFill" />
     <view class="daily-word-copy"><view class="daily-word-kicker">WORD OF THE DAY</view><view class="daily-word-name">{{dailyWord.word}}</view><view class="daily-word-meaning">{{dailyWord.meaning}}</view></view>
