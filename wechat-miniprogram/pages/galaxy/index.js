@@ -1,6 +1,9 @@
 const { loadProgress } = require("../../services/progress");
 const { loadVocabulary } = require("../../services/atlas");
 const { playCue } = require("../../services/sfx");
+const { playAudio } = require("../../services/audio");
+const { loadSettings } = require("../../services/settings");
+const { AMBIENCE_BASE_URL } = require("../../config");
 const { sharePoster } = require("../../services/poster");
 const { findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
 
@@ -20,7 +23,14 @@ Page({
   onLoad() {
     this.view = { yaw: 0.25, pitch: 0.18, zoom: 1, width: 0, height: 0, radius: 0 };
     this.drag = null;
+    if (loadSettings().sfx) {
+      this.voiceTimer = setTimeout(() => this.playGalaxyVoice(), 900);
+    }
     this.loadField();
+  },
+
+  onUnload() {
+    if (this.voiceTimer) clearTimeout(this.voiceTimer);
   },
 
   onReady() {
@@ -132,6 +142,10 @@ Page({
   zoomIn() { this.view.zoom = Math.min(2.2, this.view.zoom * 1.2); this.drawField(); playCue("tap"); },
   zoomOut() { this.view.zoom = Math.max(0.55, this.view.zoom / 1.2); this.drawField(); playCue("tap"); },
   resetView() { this.view.yaw = 0.25; this.view.pitch = 0.18; this.view.zoom = 1; this.drawField(); playCue("fly"); },
+
+  playGalaxyVoice() {
+    playAudio(`${AMBIENCE_BASE_URL}/voice-galaxy-hello.mp3`);
+  },
 
   createPoster() {
     const { lit, total } = this.data;

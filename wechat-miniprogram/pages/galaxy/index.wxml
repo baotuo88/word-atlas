@@ -20,6 +20,7 @@
     <button bindtap="zoomIn" aria-label="放大">＋</button>
   </view>
   <view class="galaxy-share-row">
+    <button class="galaxy-share-button" bindtap="playGalaxyVoice">播放星图介绍</button>
     <button class="galaxy-share-button" bindtap="createPoster">生成星图海报</button>
     <button class="galaxy-share-button" open-type="share">分享星图页面</button>
   </view>
