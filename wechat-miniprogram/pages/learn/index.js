@@ -124,13 +124,22 @@ Page({
 
   onUnload() {
     this.unloaded = true;
+    this.sessionGalaxyVisible = false;
     this.sessionGalaxy?.destroy();
     this.sessionGalaxy = null;
   },
 
   onShow() {
+    this.sessionGalaxyVisible = true;
     this.setData({ themeClass: applyTheme() });
+    if (this.data.finished) this.setupSessionGalaxy();
     if (this.sessionReady) this.syncSpellSetting();
+  },
+
+  onHide() {
+    this.sessionGalaxyVisible = false;
+    this.sessionGalaxy?.destroy();
+    this.sessionGalaxy = null;
   },
 
   async syncSpellSetting() {
@@ -236,9 +245,9 @@ Page({
   },
 
   setupSessionGalaxy() {
-    if (this.sessionGalaxy || !this.data.finished || typeof wx.createSelectorQuery !== "function") return;
+    if (this.sessionGalaxy || !this.sessionGalaxyVisible || this.unloaded || !this.data.finished || typeof wx.createSelectorQuery !== "function") return;
     wx.createSelectorQuery().in(this).select("#session-galaxy-canvas").fields({ node: true, size: true }).exec((result) => {
-      if (this.sessionGalaxy || this.unloaded || !this.data.finished) return;
+      if (this.sessionGalaxy || !this.sessionGalaxyVisible || this.unloaded || !this.data.finished) return;
       const canvas = result?.[0]?.node;
       if (!canvas) return;
       const width = result[0].width;
