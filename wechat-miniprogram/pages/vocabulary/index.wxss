@@ -1,0 +1,65 @@
+.vocab-page { padding-top: 36rpx; }
+.page-kicker { color: #d7b37e; font-size: 17rpx; letter-spacing: 4rpx; }
+.page-title { margin-top: 10rpx; color: #f4f0e8; font-family: Georgia,"Songti SC",serif; font-size: 46rpx; font-weight: 600; }
+.page-subtitle { margin-top: 8rpx; color: #8f9bae; font-size: 21rpx; }
+.search-box { display: flex; height: 82rpx; align-items: center; margin-top: 28rpx; padding: 0 22rpx; border: 1rpx solid rgba(208,221,242,.1); border-radius: 20rpx; background: #182539; }
+.search-icon { margin-right: 14rpx; color: #c5a778; font-size: 34rpx; }
+.search-box input { flex: 1; color: #e8edf5; font-size: 23rpx; }
+.search-placeholder { color: #6f7d91; }
+.search-clear { padding: 8rpx; color: #8f9bae; font-size: 35rpx; }
+.filter-scroll { margin: 22rpx -36rpx 20rpx; white-space: nowrap; }
+.filter-row { display: inline-flex; gap: 12rpx; padding: 0 36rpx; }
+.filter-pill { padding: 13rpx 23rpx; border: 1rpx solid rgba(208,221,242,.1); border-radius: 30rpx; color: #9da9ba; font-size: 20rpx; }
+.filter-active { border-color: rgba(230,185,120,.44); background: rgba(230,185,120,.12); color: #f0ce9b; }
+.picker-row { display: flex; align-items: center; gap: 9rpx; margin: 5rpx 0 17rpx; }
+.picker-chip { padding: 10rpx 13rpx; border-radius: 12rpx; background: rgba(208,221,242,.06); color: #aab5c5; font-size: 17rpx; }
+.playlist-toggle { margin: 3rpx 0 16rpx; border: 1rpx solid rgba(233,189,127,.24); border-radius: 15rpx; background: rgba(233,189,127,.09); color: #e9bd7f; font-size: 19rpx; }
+.playlist-panel { margin-bottom: 16rpx; padding: 18rpx; }
+.playlist-track-title { display: flex; justify-content: space-between; color: #f0e5d3; font-family: Georgia,serif; font-size: 23rpx; }
+.playlist-track-title text { color: #8997aa; font-family: sans-serif; font-size: 17rpx; }
+.playlist-controls { display: flex; gap: 8rpx; margin-top: 13rpx; }
+.playlist-controls button { flex: 1; margin: 0; padding: 8rpx 0; border-radius: 11rpx; background: rgba(255,255,255,.06); color: #c6cfdd; font-size: 17rpx; }
+.result-count { flex: 1; color: #718097; font-size: 17rpx; text-align: right; }
+.view-switch { display: flex; gap: 3rpx; padding: 4rpx; border-radius: 10rpx; background: rgba(208,221,242,.05); }
+.view-switch text { padding: 6rpx 9rpx; border-radius: 7rpx; color: #8491a4; font-size: 15rpx; }
+.view-switch .view-selected { background: rgba(233,189,127,.13); color: #e9bd7f; }
+.loading-note { padding: 30rpx; color: #8f9bae; font-size: 20rpx; text-align: center; }
+.word-list { overflow: hidden; border: 1rpx solid rgba(208,221,242,.09); border-radius: 24rpx; background: #172438; }
+.word-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11rpx; }
+.word-grid-card { min-width: 0; padding: 16rpx; border: 1rpx solid rgba(208,221,242,.09); border-radius: 17rpx; background: #172438; }
+.word-grid-head { display: flex; align-items: center; justify-content: space-between; }
+.word-grid-level { color: #9ba9bd; font-size: 14rpx; }
+.word-grid-name { overflow: hidden; margin-top: 12rpx; color: #f0e5d3; font-family: Georgia,serif; font-size: 23rpx; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.word-grid-ipa { overflow: hidden; margin-top: 5rpx; color: #8492a8; font-size: 14rpx; text-overflow: ellipsis; white-space: nowrap; }
+.word-grid-meaning { display: -webkit-box; overflow: hidden; margin-top: 9rpx; color: #a8b3c3; font-size: 17rpx; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.word-row { display: flex; min-height: 116rpx; align-items: center; justify-content: space-between; padding: 20rpx 22rpx; border-bottom: 1rpx solid rgba(208,221,242,.07); }
+.word-row:last-child { border-bottom: 0; }
+.word-row-main { min-width: 0; }
+.word-name { color: #f0e5d3; font-family: Georgia,serif; font-size: 28rpx; font-weight: 600; }
+.word-ipa { margin-left: 12rpx; color: #8492a8; font-family: sans-serif; font-size: 17rpx; font-weight: 400; }
+.word-meaning { overflow: hidden; margin-top: 8rpx; color: #a8b3c3; font-size: 20rpx; text-overflow: ellipsis; white-space: nowrap; }
+.word-more { overflow: hidden; margin-top: 5rpx; color: #78869b; font-size: 17rpx; text-overflow: ellipsis; white-space: nowrap; }
+.word-row-meta { display: flex; align-items: center; gap: 12rpx; margin-left: 12rpx; }
+.level-chip { padding: 5rpx 10rpx; border-radius: 8rpx; background: rgba(208,221,242,.07); color: #aab6c7; font-size: 16rpx; }
+.row-chevron { color: #718097; font-size: 34rpx; }
+.empty-state { margin-top: 46rpx; padding: 48rpx 25rpx; text-align: center; }
+.empty-symbol { color: #d9b67f; font-size: 54rpx; }
+.empty-title { margin-top: 14rpx; color: #e7eaf0; font-size: 25rpx; }
+.empty-copy { margin-top: 10rpx; color: #8996a9; font-size: 20rpx; }
+.load-more { margin-top: 16rpx; border: 1rpx solid rgba(208,221,242,.09); border-radius: 15rpx; background: rgba(255,255,255,.025); color: #a8b3c3; font-size: 18rpx; }
+.attribution { margin: 25rpx 0; color: #68758a; font-size: 17rpx; text-align: center; }
+
+.starmap-toggle { display: flex; justify-content: space-between; align-items: center; margin: 28rpx 0 18rpx; padding: 22rpx 24rpx; border: 1rpx solid rgba(233,189,127,.18); border-radius: 22rpx; color: #e9bd7f; background: linear-gradient(115deg, rgba(233,189,127,.1), rgba(255,255,255,.025)); font-size: 25rpx; }
+.starmap-toggle view { display: flex; align-items: center; gap: 12rpx; }
+.starmap-toggle>text { color: #a8b3c1; font-size: 22rpx; }
+.starmap-symbol,.starmap-star { color: #f1cf91; }
+.starmap-count { margin-left: 8rpx; color: #8997aa; font-size: 21rpx; }
+.starmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14rpx; margin-bottom: 22rpx; }
+.starmap-topic { min-width: 0; padding: 18rpx; border: 1rpx solid rgba(255,255,255,.07); border-radius: 18rpx; background: rgba(255,255,255,.035); }
+.starmap-topic-active { border-color: rgba(233,189,127,.6); background: rgba(233,189,127,.1); }
+.starmap-topic-top { display: flex; align-items: center; gap: 9rpx; overflow: hidden; color: #dce3ed; font-size: 23rpx; white-space: nowrap; }
+.starmap-topic-top text:last-child { overflow: hidden; text-overflow: ellipsis; }
+.starmap-track { height: 6rpx; margin: 15rpx 0 9rpx; overflow: hidden; border-radius: 8rpx; background: rgba(255,255,255,.09); }
+.starmap-track view { height: 100%; border-radius: inherit; background: #e9bd7f; }
+.starmap-topic-meta { color: #8693a5; font-size: 18rpx; }
+.open-galaxy-button { margin: -2rpx 0 24rpx; border: 1rpx solid rgba(233,189,127,.24); border-radius: 16rpx; background: rgba(233,189,127,.1); color: #e9bd7f; font-size: 21rpx; }

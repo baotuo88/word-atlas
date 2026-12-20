@@ -1,0 +1,115 @@
+<view class="page-wrap home-page">
+  <view class="home-top">
+    <view>
+      <view class="greeting">{{greeting}}，</view>
+      <view class="brand-title">宝拓开口说英语</view>
+      <view class="date-label">{{dateLabel}}</view>
+    </view>
+    <view class="streak-badge">
+      <text class="streak-icon">✦</text>
+      <text class="streak-value">{{streak}}</text>
+      <text class="streak-unit">天连续</text>
+    </view>
+  </view>
+
+  <view class="hero-card">
+    <view class="hero-kicker">TODAY'S JOURNEY</view>
+    <view class="hero-title">每天一点点，开口更自信。</view>
+    <view class="hero-subtitle">用真实例句认识单词，把英语带进日常。</view>
+    <view class="goal-row">
+      <view class="goal-caption">今日练习 <text>{{todayAnswers}}</text> / {{dailyGoal}} 题</view>
+      <view class="goal-percent">{{todayPercent}}%</view>
+    </view>
+    <view class="goal-track"><view class="goal-fill" style="width: {{todayPercent}}%;"></view></view>
+    <button class="hero-button" bindtap="startLearning">
+      {{activeSession ? '继续上次学习' : todayAnswers >= dailyGoal ? '再学一组' : '开始今日学习'}} <text>→</text>
+    </button>
+    <view wx:if="{{!activeSession}}" class="journey-shortcuts">
+      <button wx:if="{{dueCount}}" bindtap="startReviewOnly">只复习 {{dueCount}}</button>
+      <button wx:if="{{newRemaining}}" bindtap="startNewOnly">只学新词 {{newRemaining}}</button>
+      <button bindtap="startExtra">再学 5 个</button>
+    </view>
+    <view class="hero-orbit orbit-a"></view>
+    <view class="hero-orbit orbit-b"></view>
+    <view class="hero-spark">✦</view>
+  </view>
+
+  <view class="section-heading">
+    <view><view class="section-title">继续你的旅程</view><view class="section-caption">每一次练习，都会留下进步</view></view>
+    <view class="section-mark">01</view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-card review-card" bindtap="startReview">
+      <view class="quick-icon">↻</view>
+      <view class="quick-number">{{dueCount}}</view>
+      <view class="quick-title">到期复习</view>
+      <view class="quick-hint">按记忆节奏复习单词</view>
+      <view class="quick-arrow">→</view>
+    </view>
+    <view class="quick-card word-card" bindtap="openVocabulary">
+      <view class="quick-icon">▤</view>
+      <view class="quick-number">{{learned}}<text> / {{totalWords}}</text></view>
+      <view class="quick-title">我的词库</view>
+      <view class="quick-hint">{{favoriteCount}} 个收藏 · {{accuracy}}% 正确率</view>
+      <view class="quick-arrow">→</view>
+    </view>
+  </view>
+
+  <view wx:if="{{wrongCount}}" class="mistake-shortcut" bindtap="startMistakes">还有 {{wrongCount}} 个错题待重新掌握 <text>去复习 →</text></view>
+
+  <view class="section-heading"><view><view class="section-title">这一周</view><view class="section-caption">每天一点点，进步看得见</view></view><view class="section-mark">WEEK</view></view>
+  <view class="week-card card">
+    <view wx:for="{{week}}" wx:key="index" class="week-column">
+      <text class="week-count">{{item.count || ''}}</text>
+      <view class="week-track"><view class="week-bar {{item.today ? 'week-bar-today' : ''}}" style="height: {{item.height}}%;"></view></view>
+      <text class="week-label {{item.today ? 'week-label-today' : ''}}">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="section-heading"><view><view class="section-title">学习路线</view><view class="section-caption">按 CEFR 难度探索词汇</view></view><view class="section-mark" bindtap="startOnboardingPlacement">定级 →</view></view>
+  <view class="level-path card">
+    <view wx:for="{{levelCards}}" wx:key="level" class="level-path-row" data-level="{{item.level}}" bindtap="openLevel">
+      <view class="level-path-code {{item.active ? 'level-path-active' : ''}}">{{item.level}}</view>
+      <view class="level-path-main"><view class="level-path-label">已认识 {{item.learned}} / {{item.total}}</view><view class="level-path-track"><view style="width: {{item.percent}}%;"></view></view></view>
+      <text class="level-path-arrow">›</text>
+    </view>
+  </view>
+  <view wx:if="{{featuredTopics.length}}" class="topic-shortcuts">
+    <view wx:for="{{featuredTopics}}" wx:key="key" class="topic-shortcut" data-topic="{{item.label}}" bindtap="openTopic">{{item.label}}　›</view>
+  </view>
+
+  <view class="daily-word-card" wx:if="{{dailyWord}}" bindtap="openDailyWord">
+    <image src="{{dailyWord.image}}" mode="aspectFill" />
+    <view class="daily-word-copy"><view class="daily-word-kicker">WORD OF THE DAY</view><view class="daily-word-name">{{dailyWord.word}}</view><view class="daily-word-meaning">{{dailyWord.meaning}}</view></view>
+    <view class="daily-word-arrow">→</view>
+  </view>
+
+  <view class="daily-note">
+    <view class="note-icon">✧</view>
+    <view class="note-copy"><view class="note-title">给自己一点时间</view><view>坚持比一次学很多更重要。今天的你已经走在路上。</view></view>
+  </view>
+  <view class="footnote">{{demoMode ? '离线演示词库' : '已连接完整词库'}} · Word Atlas contributors · CC BY 4.0</view>
+
+  <view wx:if="{{showOnboarding}}" class="onboarding-mask">
+    <view class="onboarding-sheet">
+      <view class="onboarding-mark">✦</view>
+      <view class="onboarding-kicker">WELCOME TO BAOTUO ENGLISH</view>
+      <view class="onboarding-title">从适合你的节奏开始。</view>
+      <view class="onboarding-copy">选择学习起点和每日新词数量，之后可以随时在「我的」中调整。</view>
+      <view class="onboarding-label">你的学习起点</view>
+      <view class="onboarding-levels">
+        <view wx:for="{{onboardingLevels}}" wx:key="value" class="onboarding-level {{onboardingLevel === item.value ? 'onboarding-selected' : ''}}" data-level="{{item.value}}" bindtap="chooseOnboardingLevel">
+          <text class="onboarding-level-code">{{item.value}}</text><text class="onboarding-level-title">{{item.title}}</text><text class="onboarding-level-copy">{{item.description}}</text>
+        </view>
+      </view>
+      <view class="onboarding-label">每天认识几个新词</view>
+      <view class="onboarding-goals">
+        <view wx:for="{{onboardingGoals}}" wx:key="*this" class="onboarding-goal {{onboardingDailyNew === item ? 'onboarding-goal-selected' : ''}}" data-goal="{{item}}" bindtap="chooseOnboardingGoal">{{item}} 个</view>
+      </view>
+      <button class="onboarding-placement" bindtap="startOnboardingPlacement">不确定起点？先做词汇定级测试</button>
+      <button class="onboarding-submit" bindtap="finishOnboarding">开始学习　→</button>
+      <view class="onboarding-privacy">无需注册，学习记录保存在当前设备。</view>
+    </view>
+  </view>
+</view>

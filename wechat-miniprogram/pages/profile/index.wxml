@@ -1,0 +1,174 @@
+<view class="page-wrap profile-page">
+  <view class="profile-head">
+    <view class="avatar">宝</view>
+    <view class="profile-heading"><view class="page-kicker">YOUR LEARNING SPACE</view><view class="profile-title">我的学习</view><view class="profile-caption">每一份坚持，都值得被记录。</view></view>
+  </view>
+
+  <view class="summary-card">
+    <view class="summary-main"><view class="summary-number">{{streak}}</view><view><view class="summary-label">连续学习</view><view class="summary-unit">天</view></view></view>
+    <view class="summary-divider"></view>
+    <view class="summary-main"><view class="summary-number">{{accuracy}}<text>%</text></view><view><view class="summary-label">累计正确率</view><view class="summary-unit">{{answers}} 次作答</view></view></view>
+  </view>
+
+  <view class="section-title">近 90 天学习日历</view>
+  <view class="chart-card card activity-card">
+    <view class="activity-summary"><text>活跃 {{activityDays}} 天</text><text>答题 {{activityAnswers}} 次</text><text>最长连续 {{activityLongestStreak}} 天</text></view>
+    <scroll-view scroll-x="true" class="activity-scroll" show-scrollbar="false">
+      <view class="activity-grid">
+        <view wx:for="{{activityWeeks}}" wx:for-item="week" wx:key="index" class="activity-week">
+          <block wx:for="{{week}}" wx:for-item="day" wx:for-index="dayIndex" wx:key="dayIndex">
+            <view wx:if="{{day}}" class="activity-cell activity-level-{{day.level}} {{day.today ? 'activity-today' : ''}}" data-date="{{day.key}}" data-answers="{{day.answers}}" data-new-words="{{day.newWords}}" data-seconds="{{day.seconds}}" bindtap="selectActivityDay"></view>
+            <view wx:else class="activity-cell activity-empty"></view>
+          </block>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="activity-readout">{{activitySelected || '点击日期查看当天答题次数'}}<text>　少 ▪ ▪ ▪ ▪ 多</text></view>
+  </view>
+
+  <view class="section-title">最近 7 天</view>
+  <view class="chart-card card">
+    <view class="chart-bars">
+      <view wx:for="{{week}}" wx:key="key" class="chart-column">
+        <text class="chart-value">{{item.count || ''}}</text>
+        <view class="chart-track"><view class="chart-bar {{item.today ? 'chart-today' : ''}}" style="height: {{item.height}}%;"></view></view>
+        <text class="chart-label {{item.today ? 'chart-label-today' : ''}}">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="chart-caption">今天完成 {{todayAnswers}} / {{dailyGoal}} 道练习</view>
+  </view>
+
+  <view class="section-title">未来 7 天的复习量</view>
+  <view class="chart-card card forecast-card">
+    <view class="forecast-bars">
+      <view wx:for="{{reviewForecast}}" wx:key="key" class="forecast-column">
+        <text class="forecast-count">{{item.count}}</text>
+        <view class="forecast-track"><view class="forecast-fill {{index === 0 ? 'forecast-today' : ''}}" style="height: {{item.count ? item.count / forecastMax * 100 : 4}}%;"></view></view>
+        <text class="forecast-label">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="chart-caption">依据 FSRS 计划到期时间统计，今日包含此前逾期的词</view>
+  </view>
+
+  <view class="section-title">最近 7 天跟读</view>
+  <view class="chart-card card">
+    <view class="chart-bars">
+      <view wx:for="{{speakingWeek}}" wx:key="key" class="chart-column">
+        <text class="chart-value">{{item.items || ''}}</text>
+        <view class="chart-track"><view class="chart-bar {{item.today ? 'speaking-today' : 'speaking-bar'}}" style="height: {{item.height}}%;"></view></view>
+        <text class="chart-label {{item.today ? 'chart-label-today' : ''}}">{{item.label}}</text>
+      </view>
+    </view>
+    <view class="chart-caption">累计跟读 {{speakingItems}} 句 · 练习 {{speakingDuration}}</view>
+  </view>
+
+  <view class="section-title">学习概览</view>
+  <view class="stats-grid">
+    <view class="stat-tile card"><view class="stat-value">{{learned}}</view><view class="stat-label">遇见词汇</view></view>
+    <view class="stat-tile card"><view class="stat-value">{{masteredCount}}</view><view class="stat-label">长期记住</view></view>
+    <view class="stat-tile card"><view class="stat-value">{{answers}}</view><view class="stat-label">累计作答</view></view>
+    <view class="stat-tile card"><view class="stat-value">{{totalStudyMinutes}}</view><view class="stat-label">学习分钟</view></view>
+    <view class="stat-tile card" bindtap="startReview"><view class="stat-value">{{wrongCount}}</view><view class="stat-label">待复习错题</view></view>
+    <view class="stat-tile card"><view class="stat-value">{{favoriteCount}}</view><view class="stat-label">收藏单词</view></view>
+  </view>
+
+  <view class="section-title">学习设置</view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">默认发音口音</view><view class="setting-hint">跟读和听力题优先使用所选口音</view></view>
+    <view class="retention-control"><text data-accent="uk" bindtap="changeAccent" class="{{accent === 'uk' ? 'retention-active' : ''}}">英式</text><text data-accent="us" bindtap="changeAccent" class="{{accent === 'us' ? 'retention-active' : ''}}">美式</text></view>
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">学习时自动播放</view><view class="setting-hint">进入听力题或词条时播放默认口音</view></view>
+    <switch checked="{{autoplay}}" data-key="autoplay" bindchange="changePreference" color="#e6b978" />
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">界面操作音效</view><view class="setting-hint">打开后会按需缓存短提示音，总计约 112 KB</view></view>
+    <switch checked="{{sfx}}" data-key="sfx" bindchange="changePreference" color="#e6b978" />
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">复习时加入拼写题</view><view class="setting-hint">熟悉的复习词会穿插拼写回忆，新词组暂不受影响</view></view>
+    <switch checked="{{spell}}" data-key="spell" bindchange="changePreference" color="#e6b978" />
+  </view>
+  <view class="ambience-card card">
+    <view class="setting-title">专注音景</view>
+    <view class="setting-hint">首次选择会下载并缓存，播放单词时会自动降低环境音量。</view>
+    <view class="ambience-grid">
+      <view wx:for="{{ambienceOptions}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseAmbience" class="ambience-option {{ambience === item.id ? 'ambience-selected' : ''}}">
+        <text class="ambience-icon">{{item.icon}}</text><text>{{item.label}}</text>
+      </view>
+    </view>
+    <view class="ambience-volume-label"><text>音量</text><text>{{ambienceVolumePercent}}%</text></view>
+    <slider min="0" max="100" step="5" value="{{ambienceVolumePercent}}" bindchanging="changeAmbienceVolume" activeColor="#e6b978" backgroundColor="#344156" block-color="#f3d49f" block-size="20" disabled="{{ambience === 'off'}}" />
+  </view>
+  <view class="setting-row card">
+    <view><view class="setting-title">每日练习目标</view><view class="setting-hint">完成 {{dailyGoal}} 道题，养成学习习惯</view></view>
+    <view class="goal-control"><text data-change="-1" bindtap="changeGoal">−</text><text class="goal-value">{{dailyGoal}}</text><text data-change="1" bindtap="changeGoal">+</text></view>
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">每日新词目标</view><view class="setting-hint">新词学习每次最多安排 {{dailyNew}} 个，不影响复习题</view></view>
+    <picker range="{{dailyNewValues}}" value="{{dailyNewIndex}}" bindchange="changeDailyNew"><view class="level-picker">{{dailyNew}} 个 ⌄</view></picker>
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">新词难度起点</view><view class="setting-hint">优先学习所选级别的词汇</view></view>
+    <picker range="{{studyLevels}}" range-key="label" value="{{studyLevelIndex}}" bindchange="changeStudyLevel"><view class="level-picker">{{studyLevels[studyLevelIndex].label}}⌄</view></picker>
+  </view>
+  <view class="setting-row card level-setting placement-setting" bindtap="startPlacement">
+    <view><view class="setting-title">词汇量定级测试</view><view class="setting-hint">用 18 个单词估算水平并推荐学习起点</view></view>
+    <text class="placement-arrow">开始 ›</text>
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">复习目标记忆率</view><view class="setting-hint">FSRS 会据此安排每个单词的复习时间</view></view>
+    <view class="retention-control">
+      <text data-value="80" bindtap="changeRetention" class="{{retentionPercent === 80 ? 'retention-active' : ''}}">80%</text>
+      <text data-value="90" bindtap="changeRetention" class="{{retentionPercent === 90 ? 'retention-active' : ''}}">90%</text>
+      <text data-value="95" bindtap="changeRetention" class="{{retentionPercent === 95 ? 'retention-active' : ''}}">95%</text>
+    </view>
+  </view>
+  <view class="privacy-note"><text class="privacy-icon">◈</text><text>学习记录仅保存在当前设备。卸载小程序或清除数据后，记录可能无法找回。</text></view>
+  <view class="license-note">词库与演示图片来源于 Word Atlas contributors，遵循 CC BY 4.0。</view>
+  <view class="section-title">数据管理</view>
+  <view class="offline-card card">
+    <view class="setting-title">完整词库离线包</view>
+    <view class="setting-hint">下载后可离线查阅 7,298 个词条及例句。图片、例句录音和单词发音可在下方按等级单独下载。</view>
+    <view class="offline-download-row">
+      <text wx:if="{{offlineCachedWords}}">已缓存 {{offlineCachedWords}} 个词条</text>
+      <text wx:else>尚未下载完整词库</text>
+      <button bindtap="downloadOffline" disabled="{{offlineDownloading}}">{{offlineDownloading ? '下载中 ' + offlinePercent + '%' : offlineCachedWords ? '更新离线词库' : '下载离线词库'}}</button>
+    </view>
+    <view wx:if="{{offlineDownloading}}" class="offline-progress"><view style="width: {{offlinePercent}}%;"></view></view>
+  </view>
+  <view class="offline-card card">
+    <view class="setting-title">分级发音离线包 · {{accent === 'uk' ? '英式' : '美式'}}</view>
+    <view class="setting-hint">按当前口音下载所选 CEFR 等级的单词发音。估算约 14 KB/词，实际用量和下载结果受网络及设备存储影响。</view>
+    <view class="audio-pack-row">
+      <picker wx:if="{{audioPacks.length}}" range="{{audioPacks}}" range-key="level" value="{{audioPackIndex}}" bindchange="chooseAudioPack">
+        <view class="level-picker">{{audioPacks[audioPackIndex].level}} · 约 {{audioPacks[audioPackIndex].approxMb}} MB ⌄</view>
+      </picker>
+      <text wx:else class="setting-hint">正在获取可用级别…</text>
+      <button bindtap="downloadAudioPack" disabled="{{!audioPacks.length}}">{{audioDownloading ? '取消 ' + audioPercent + '%' : audioPacks.length && audioPacks[audioPackIndex].count && audioPacks[audioPackIndex].cached === audioPacks[audioPackIndex].count ? '删除离线包' : '下载发音'}}</button>
+    </view>
+    <view wx:if="{{audioPacks.length}}" class="offline-download-row">
+      <text>已缓存 {{audioPacks[audioPackIndex].cached}} / {{audioPacks[audioPackIndex].count}} 个音频</text>
+    </view>
+    <view wx:if="{{audioDownloading}}" class="offline-progress"><view style="width: {{audioPercent}}%;"></view></view>
+  </view>
+  <view class="offline-card card">
+    <view class="setting-title">图片与例句音频离线包</view>
+    <view class="setting-hint">包含所选等级的列表缩略图、词条插图，以及有录音的第一、第二条例句。媒体容量按每项约 90 KB 估算。</view>
+    <view class="audio-pack-row">
+      <picker wx:if="{{mediaPacks.length}}" range="{{mediaPacks}}" range-key="level" value="{{mediaPackIndex}}" bindchange="chooseMediaPack">
+        <view class="level-picker">{{mediaPacks[mediaPackIndex].level}} · 约 {{mediaPacks[mediaPackIndex].approxMb}} MB ⌄</view>
+      </picker>
+      <text wx:else class="setting-hint">正在获取可用级别…</text>
+      <button bindtap="downloadMediaPack" disabled="{{!mediaPacks.length}}">{{mediaDownloading ? '取消 ' + mediaPercent + '%' : mediaPacks.length && mediaPacks[mediaPackIndex].count && mediaPacks[mediaPackIndex].cached === mediaPacks[mediaPackIndex].count ? '删除媒体' : '下载媒体'}}</button>
+    </view>
+    <view wx:if="{{mediaPacks.length}}" class="offline-download-row"><text>已缓存 {{mediaPacks[mediaPackIndex].cached}} / {{mediaPacks[mediaPackIndex].count}} 个文件</text></view>
+    <view wx:if="{{mediaDownloading}}" class="offline-progress"><view style="width: {{mediaPercent}}%;"></view></view>
+  </view>
+  <view class="data-card card">
+    <view class="data-copy">可将学习记录复制到剪贴板，换设备时再粘贴恢复。备份请妥善保管。</view>
+    <view class="data-actions"><button bindtap="copyBackup">复制备份</button><button bindtap="restoreBackup">从剪贴板恢复</button><button bindtap="copyAnkiCsv">复制 Anki CSV</button></view>
+  </view>
+  <button class="clear-button" bindtap="clearAll">清空本机学习记录</button>
+  <view class="about-entry" bindtap="openAbout">关于宝拓开口说英语　›</view>
+</view>

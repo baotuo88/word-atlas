@@ -1,0 +1,23 @@
+<view class="galaxy-page">
+  <view class="galaxy-heading">
+    <view class="galaxy-kicker">YOUR WORD UNIVERSE</view>
+    <view class="galaxy-title">词汇星图</view>
+    <view class="galaxy-subtitle">{{lit}} / {{total}} 颗星已点亮 · 拖动旋转星空</view>
+  </view>
+  <view class="galaxy-stage">
+    <canvas type="2d" id="galaxy-canvas" class="galaxy-canvas" bindtouchstart="touchStart" bindtouchmove="touchMove" bindtouchend="touchEnd" bindtouchcancel="touchCancel"></canvas>
+    <view wx:if="{{loading}}" class="galaxy-loading">正在排列词汇星空…</view>
+    <view class="galaxy-center-mark">✦</view>
+  </view>
+  <view class="galaxy-legend">
+    <view><view class="legend-dot dot-new"></view>未学</view>
+    <view><view class="legend-dot dot-learning"></view>学习中</view>
+    <view><view class="legend-dot dot-mastered"></view>已掌握</view>
+  </view>
+  <view class="galaxy-controls">
+    <button bindtap="zoomOut" aria-label="缩小">−</button>
+    <button bindtap="resetView">回到全景</button>
+    <button bindtap="zoomIn" aria-label="放大">＋</button>
+  </view>
+  <view class="galaxy-tip">轻触一颗星可打开对应词条</view>
+</view>

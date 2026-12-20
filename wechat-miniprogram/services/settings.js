@@ -1,0 +1,39 @@
+const STORAGE_KEY = "baotuo:settings";
+
+const DEFAULTS = { accent: "uk", autoplay: true, sfx: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false };
+const AMBIENCE_IDS = ["off", "stars", "rain", "sea", "forest", "fire", "voyage", "cafe"];
+
+function loadSettings() {
+  let saved = {};
+  try {
+    saved = wx.getStorageSync(STORAGE_KEY) || {};
+  } catch (_) { /* storage may be unavailable in preview */ }
+  return {
+    accent: saved.accent === "us" ? "us" : DEFAULTS.accent,
+    autoplay: typeof saved.autoplay === "boolean" ? saved.autoplay : DEFAULTS.autoplay,
+    sfx: typeof saved.sfx === "boolean" ? saved.sfx : DEFAULTS.sfx,
+    spell: typeof saved.spell === "boolean" ? saved.spell : DEFAULTS.spell,
+    theme: saved.theme === "light" ? "light" : DEFAULTS.theme,
+    ambience: AMBIENCE_IDS.includes(saved.ambience) ? saved.ambience : DEFAULTS.ambience,
+    ambienceVolume: Number.isFinite(saved.ambienceVolume) ? Math.max(0, Math.min(1, saved.ambienceVolume)) : DEFAULTS.ambienceVolume,
+    dailyNew: Number.isFinite(saved.dailyNew) ? Math.max(1, Math.min(100, Math.round(saved.dailyNew))) : DEFAULTS.dailyNew,
+    onboarded: typeof saved.onboarded === "boolean" ? saved.onboarded : Object.keys(saved).length > 0,
+  };
+}
+
+function updateSettings(patch) {
+  const settings = { ...loadSettings(), ...patch };
+  if (settings.accent !== "uk" && settings.accent !== "us") settings.accent = DEFAULTS.accent;
+  settings.autoplay = Boolean(settings.autoplay);
+  settings.sfx = Boolean(settings.sfx);
+  settings.spell = Boolean(settings.spell);
+  settings.theme = settings.theme === "light" ? "light" : "dark";
+  if (!AMBIENCE_IDS.includes(settings.ambience)) settings.ambience = DEFAULTS.ambience;
+  settings.ambienceVolume = Number.isFinite(settings.ambienceVolume) ? Math.max(0, Math.min(1, settings.ambienceVolume)) : DEFAULTS.ambienceVolume;
+  settings.dailyNew = Number.isFinite(settings.dailyNew) ? Math.max(1, Math.min(100, Math.round(settings.dailyNew))) : DEFAULTS.dailyNew;
+  settings.onboarded = Boolean(settings.onboarded);
+  try { wx.setStorageSync(STORAGE_KEY, settings); } catch (_) { /* keep the in-memory preference */ }
+  return settings;
+}
+
+module.exports = { loadSettings, updateSettings };

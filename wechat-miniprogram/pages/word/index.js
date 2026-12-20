@@ -1,0 +1,103 @@
+const { favoriteWord, loadProgress, markWordKnown } = require("../../services/progress");
+const { loadWordEntry } = require("../../services/atlas");
+const { playAudio } = require("../../services/audio");
+const { resolveMediaSource } = require("../../services/media");
+const { loadSettings } = require("../../services/settings");
+const { sharePoster } = require("../../services/poster");
+const { playCue } = require("../../services/sfx");
+
+Page({
+  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false },
+
+  onLoad(options) {
+    this.wordId = decodeURIComponent(options.id || "");
+    this.loadDetails();
+  },
+
+  onShow() { if (this.word) this.refresh(); },
+
+  onShareAppMessage() {
+    const word = this.word;
+    return {
+      title: word ? `来和我一起学「${word.word}」｜宝拓开口说英语` : "宝拓开口说英语",
+      path: word ? `/pages/word/index?id=${encodeURIComponent(word.id)}` : "/pages/today/index",
+    };
+  },
+
+  createPoster() {
+    if (!this.word) return;
+    const word = this.word;
+    sharePoster(this, {
+      kind: "word",
+      title: word.word,
+      subtitle: `${word.cefr || "词汇"}${word.ipa ? ` · ${word.ipa}` : ""}`,
+      primary: word.meaning,
+      secondary: word.example || "每天积累一个新词。",
+      extra: word.exampleZh || word.tip || "宝拓开口说英语 · Word Atlas",
+      image: word.image || "",
+    });
+  },
+
+  async loadDetails() {
+    this.setData({ loading: true, loadError: false });
+    try {
+      this.word = await loadWordEntry(this.wordId);
+      if (this.word?.image) this.word.image = resolveMediaSource(this.word.image);
+      if (!this.word) throw new Error("Word not found");
+      wx.setNavigationBarTitle({ title: this.word.word });
+      this.refresh();
+      this.setData({ loading: false });
+      const settings = loadSettings();
+      if (settings.autoplay) {
+        const audio = settings.accent === "us" ? (this.word.audioUs || this.word.audioUk) : (this.word.audioUk || this.word.audioUs);
+        if (audio) playAudio(audio);
+      }
+    } catch (error) {
+      console.warn("加载词条详情失败", error);
+      this.setData({ loading: false, loadError: true });
+    }
+  },
+
+  refresh() {
+    const progress = loadProgress();
+    this.setData({
+      word: this.word,
+      favorite: progress.favoriteIds.includes(this.wordId),
+      learned: progress.seenIds.includes(this.wordId),
+      known: (progress.knownIds || []).includes(this.wordId),
+    });
+  },
+
+  toggleFavorite() {
+    const progress = favoriteWord(loadProgress(), this.wordId);
+    getApp().globalData.progress = progress;
+    this.setData({ favorite: progress.favoriteIds.includes(this.wordId) });
+    playCue(this.data.favorite ? "twinkle" : "tap");
+    wx.showToast({ title: this.data.favorite ? "已加入收藏" : "已取消收藏", icon: "none" });
+  },
+
+  toggleKnown() {
+    const progress = markWordKnown(loadProgress(), this.wordId);
+    getApp().globalData.progress = progress;
+    this.setData({ known: progress.knownIds.includes(this.wordId) });
+    playCue(this.data.known ? "ignite" : "tap");
+    wx.showToast({ title: this.data.known ? "已标记为认识，跳过新词学习" : "已恢复到学习路线", icon: "none" });
+  },
+
+  practiceWord() {
+    playCue("start");
+    wx.navigateTo({ url: `/pages/learn/index?mode=new&id=${encodeURIComponent(this.wordId)}` });
+  },
+
+  playPronunciation(event) {
+    const accent = event.currentTarget.dataset.accent;
+    playAudio(accent === "uk" ? this.word.audioUk : this.word.audioUs);
+  },
+
+  playExample(event) {
+    const second = event.currentTarget.dataset.second === "true";
+    playAudio(second ? this.word.audioExample2 : this.word.audioExample);
+  },
+
+  retry() { this.loadDetails(); },
+});

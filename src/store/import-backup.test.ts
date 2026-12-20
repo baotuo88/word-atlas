@@ -30,3 +30,36 @@ test("a backup whose inner progress.version is unsupported is rejected, not sile
   assert.equal(res.ok, false, "an unreadable backup must not report success");
   assert.deepEqual(Object.keys(store.get().progress.cards), ["keep"], "existing progress must survive a rejected import");
 });
+
+test("imports a WeChat mini program backup and preserves its learning state", () => {
+  store.useDataset("word-atlas-open");
+  const backup = JSON.stringify({
+    app: "word-atlas",
+    version: 2,
+    exported: "2026-12-20T00:00:00.000Z",
+    progress: {
+      version: 2,
+      datasetId: "word-atlas-open",
+      cards: { harbour: { due: 2, s: 8, d: 5, el: 2, sd: 4, ls: 0, reps: 3, lapses: 1, st: 2, last: 1, seen: 0 } },
+      bookmarks: ["harbour"],
+      known: ["island"],
+      days: { "2026-12-20": { n: 1, r: 2, c: 1, t: 42 } },
+      typing: [],
+      revlog: [{ id: "harbour", g: 3, at: 1 }],
+      session: null,
+      mistakes: ["harbour"],
+    },
+    settings: { accent: "us", dailyNew: 20, retention: 0.92, startLevel: 3, onboarded: true },
+  });
+
+  const result = importBackup(backup);
+
+  assert.deepEqual(result, { ok: true, cards: 1 });
+  assert.equal(store.get().progress.cards.harbour.s, 8);
+  assert.deepEqual(store.get().progress.bookmarks, ["harbour"]);
+  assert.deepEqual(store.get().progress.known, ["island"]);
+  assert.deepEqual(store.get().progress.days["2026-12-20"], { n: 1, r: 2, c: 1, t: 42 });
+  assert.equal(store.get().settings.accent, "us");
+  assert.equal(store.get().settings.startLevel, 3);
+  assert.deepEqual(store.get().progress.revlog, [{ id: "harbour", g: 3, at: 1 }]);
+});

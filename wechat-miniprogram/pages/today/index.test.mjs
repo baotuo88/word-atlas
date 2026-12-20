@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+
+const pageDir = path.dirname(fileURLToPath(import.meta.url));
+
+test("onboarding keeps the answer goal separate from the daily new-word target", () => {
+  let page;
+  let settingsUpdate;
+  const progress = { dailyGoal: 10, startLevel: "A2" };
+  const dependencies = {
+    "../../core/progress": {
+      getCurrentStreak: () => 0,
+      getDueIds: () => [],
+      getTodayAnswers: () => 4,
+      getTodayNewWords: () => 3,
+    },
+    "../../services/progress": {
+      loadProgress: () => progress,
+      updateStudyLevel: (value) => value,
+    },
+    "../../services/atlas": { loadVocabulary: async () => ({ words: [] }) },
+    "../../data/seed": [],
+    "../../services/sfx": { playCue() {} },
+    "../../services/media": { resolveMediaSource: (value) => value },
+    "../../services/settings": {
+      loadSettings: () => ({ dailyNew: 15 }),
+      updateSettings: (value) => { settingsUpdate = value; },
+    },
+  };
+  const source = fs.readFileSync(path.join(pageDir, "index.js"), "utf8");
+  new Function("Page", "require", "getApp", source)(
+    (definition) => { page = definition; },
+    (id) => dependencies[id],
+    () => ({ globalData: {} }),
+  );
+
+  const state = { onboardingLevel: "B1", onboardingDailyNew: 15 };
+  const updates = [];
+  page.finishOnboarding.call({ data: state, progress, setData: (value) => updates.push(value) });
+
+  assert.deepEqual(settingsUpdate, { dailyNew: 15, onboarded: true });
+  assert.equal(progress.dailyGoal, 10);
+  assert.equal(updates[0].dailyGoal, 10);
+  assert.equal(updates[0].todayPercent, 40);
+  assert.equal(updates[0].newRemaining, 12);
+});

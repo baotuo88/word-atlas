@@ -1,0 +1,83 @@
+<view class="page-wrap practice-page">
+  <view wx:if="{{!round && !finished}}">
+    <view class="page-kicker">{{mode === 'speaking' ? 'SPEAKING STUDIO' : 'TYPING STUDIO'}}</view>
+    <view class="page-title">{{mode === 'speaking' ? '把英语，大声说出来。' : '让手，也记住它们。'}}</view>
+    <view class="page-subtitle">{{mode === 'speaking' ? '跟读真实例句，录下声音并回听，练习数据保存在本机。' : '练习拼写和表达，不会改变记忆复习进度。'}}</view>
+
+    <view class="section-title">选择练习方式</view>
+    <view class="mode-list">
+      <view wx:for="{{modes}}" wx:key="id" class="mode-card {{mode === item.id ? 'mode-active' : ''}}" data-mode="{{item.id}}" bindtap="chooseMode">
+        <view class="mode-glyph">{{item.id === 'word' ? 'Aa' : item.id === 'speaking' ? '◖♪' : item.id === 'dictation' ? '◖' : '✎'}}</view>
+        <view class="mode-copy"><view class="mode-name">{{item.label}}</view><view class="mode-hint">{{item.hint}}</view></view>
+        <view class="mode-check">{{mode === item.id ? '●' : '○'}}</view>
+      </view>
+    </view>
+
+    <view class="section-title source-title">练习内容来自</view>
+    <view class="source-list">
+      <view wx:for="{{sources}}" wx:key="id" class="source-chip {{source === item.id ? 'source-active' : ''}}" data-source="{{item.id}}" bindtap="chooseSource">{{item.label}}</view>
+    </view>
+    <view class="practice-info card">
+      <view class="info-value">{{poolCount}}</view><view class="info-label">个词可以练习</view>
+      <view class="info-separator"></view>
+      <view wx:if="{{mode === 'speaking'}}" class="info-value">{{speakingCount}}</view>
+      <view wx:else class="info-value">{{bestWpm}}</view>
+      <view class="info-label">{{mode === 'speaking' ? '已跟读句数' : '最佳 WPM'}}</view>
+      <view class="info-separator"></view>
+      <view wx:if="{{mode === 'speaking'}}" class="info-value">{{speakingMinutes}}</view>
+      <view wx:else class="info-value">{{roundCount}}</view>
+      <view class="info-label">{{mode === 'speaking' ? '练习分钟' : '轮练习'}}</view>
+    </view>
+    <button class="primary-button start-button" bindtap="startRound" disabled="{{catalogLoading || poolCount === 0}}">{{catalogLoading ? '正在加载词库…' : '开始一轮'}} <text>→</text></button>
+    <view class="practice-footnote">{{mode === 'speaking' ? (catalogSource === 'remote' ? '可先听参考发音，再录下自己的朗读。' : '离线演示词库不含参考音频，可直接朗读例句。') : 'WPM 按每 5 个字符计为 1 个词。练习数据仅保存在本机。'}}</view>
+  </view>
+
+  <view wx:elif="{{round}}" class="typing-round">
+    <view class="round-top"><view class="round-label">{{mode === 'word' ? '单词拼写' : mode === 'speaking' ? '开口跟读' : mode === 'dictation' ? '听音听写' : '例句抄写'}}</view><view class="round-count">{{index + 1}} / {{total}}</view></view>
+    <view class="round-progress"><view style="width: {{((index + 1) / total) * 100}}%;"></view></view>
+    <view class="typing-card card">
+      <view wx:if="{{mode === 'word'}}" class="typing-prompt-label">根据释义写出单词</view>
+      <view wx:elif="{{mode === 'speaking'}}" class="typing-prompt-label">朗读英文例句并录下自己的声音</view>
+      <view wx:elif="{{mode === 'dictation'}}" class="typing-prompt-label">只听发音，写下完整句子</view>
+      <view wx:else class="typing-prompt-label">请准确抄写下面的例句</view>
+      <view class="typing-prompt">{{current.prompt}}</view>
+      <view wx:if="{{mode === 'word'}}" class="typing-ipa">{{current.ipa}}</view>
+      <view wx:if="{{mode === 'speaking'}}" class="speaking-translation">{{current.exampleZh}}</view>
+      <button wx:if="{{mode === 'speaking' && current.audioUk}}" class="reference-audio-button" bindtap="playReference">▶ 播放参考发音</button>
+      <button wx:if="{{mode === 'dictation' && current.audioExample}}" class="reference-audio-button" bindtap="playReference">▶ 重听例句</button>
+      <view wx:if="{{mode === 'dictation' && !current.audioExample}}" class="speaking-translation">这条例句暂时没有听写录音，请检查网络或改用例句抄写。</view>
+      <textarea wx:if="{{mode !== 'speaking'}}" class="typing-input" value="{{value}}" placeholder="在这里输入…" placeholder-class="input-placeholder" maxlength="300" auto-height="true" bindinput="onInput" bindconfirm="submitAnswer" disabled="{{submitted}}" />
+      <view wx:if="{{submitted}}" class="typing-feedback {{itemCorrect ? 'typing-correct' : 'typing-wrong'}}">{{itemHint}}</view>
+    </view>
+    <view wx:if="{{mode === 'speaking'}}" class="speaking-controls">
+      <button class="record-button {{recording ? 'recording-now' : ''}}" bindtap="toggleRecording">{{recording ? '结束录音' : hasRecording ? '重新录这一句' : '开始录音'}}</button>
+      <button wx:if="{{hasRecording && !playingRecording}}" class="play-recording-button" bindtap="playRecording">▶ 回听我的录音</button>
+      <button wx:if="{{playingRecording}}" class="play-recording-button" bindtap="stopRecordingPlayback">■ 停止回放</button>
+      <view class="speaking-tip">录音只用于当前练习回听，不会上传服务器。完成轮次后仅保存练习统计。</view>
+    </view>
+    <button wx:if="{{mode !== 'speaking' && !submitted}}" class="primary-button start-button" bindtap="submitAnswer">检查答案</button>
+    <button wx:elif="{{mode !== 'speaking'}}" class="primary-button start-button" bindtap="nextItem">{{index + 1 === total ? '查看练习结果' : '下一题'}} <text>→</text></button>
+    <button wx:elif="{{hasRecording}}" class="primary-button start-button" bindtap="nextItem">{{index + 1 === total ? '查看练习结果' : '下一句'}} <text>→</text></button>
+    <button class="exit-round" bindtap="leaveRound">暂时退出</button>
+  </view>
+
+  <view wx:else class="typing-finished card">
+    <view wx:if="{{mode !== 'speaking'}}" class="finish-star">✧</view>
+    <view wx:else class="finish-star">◖♪</view>
+    <view class="page-kicker">ROUND COMPLETE</view>
+    <view class="page-title">练习完成，做得不错。</view>
+    <view wx:if="{{mode === 'speaking'}}" class="finish-stats">
+      <view><text>{{spokenItems}}</text><label>跟读句数</label></view>
+      <view><text>{{spokenSeconds}}</text><label>录音秒数</label></view>
+      <view><text>已保存</text><label>本机练习记录</label></view>
+    </view>
+    <view wx:else class="finish-stats">
+      <view><text>{{stats.wpm}}</text><label>WPM</label></view>
+      <view><text>{{stats.accuracy}}%</text><label>输入准确率</label></view>
+      <view><text>{{roundCorrect}} / {{total}}</text><label>完全正确</label></view>
+    </view>
+    <view class="finish-note">{{mode === 'speaking' ? '练习统计保存在本机，录音文件不保留。' : '这轮结果已记录，不会改变单词的复习计划。'}}</view>
+    <button class="primary-button start-button" bindtap="startRound">再练一轮</button>
+    <button class="exit-round" bindtap="leaveRound">返回练习设置</button>
+  </view>
+</view>

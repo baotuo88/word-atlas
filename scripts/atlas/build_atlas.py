@@ -135,7 +135,12 @@ def main():
         # Senses after the first ride along so search can reach 缠绕 and 蜿蜒 on
         # the `wind` row, not just its first meaning. `|` never appears in a gloss.
         more = "|".join(f'{s["pos"]} {s["zh"]}'.strip() for s in c["senses"][1:])
-        index.append([c["id"], c["w"], zh, c["uk"] or c["us"], CEFR.index(c["cefr"]), TOPIC_INDEX[c["topic"]], m, more])
+        example = c["ex"][0] if c.get("ex") else {}
+        index.append([
+            c["id"], c["w"], zh, c["uk"] or c["us"],
+            CEFR.index(c["cefr"]), TOPIC_INDEX[c["topic"]], m, more,
+            example.get("en", ""), example.get("zh", ""),
+        ])
 
     for n in range(0, len(entries), 100):
         chunk = [{k: v for k, v in c.items() if not k.startswith("_")} for c in entries[n : n + 100]]
@@ -143,7 +148,7 @@ def main():
 
     meta = {
         "id": "word-atlas-open",
-        "version": 1,
+        "version": 2,
         "name": "Word Atlas Open",
         "license": "CC BY 4.0",
         "count": len(index),
@@ -153,7 +158,7 @@ def main():
         "chunk": 100,
         "topics": TOPICS,
         "cefr": CEFR,
-        "fields": ["id", "word", "zh", "ipa", "cefr", "topic", "media", "more"],
+        "fields": ["id", "word", "zh", "ipa", "cefr", "topic", "media", "more", "example_en", "example_zh"],
         "words": index,
     }
     (PUB / "index.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")))

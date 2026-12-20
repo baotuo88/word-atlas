@@ -1,0 +1,52 @@
+<view class="page-wrap placement-page">
+  <view class="page-kicker">WORD LEVEL CHECK</view>
+  <view class="page-title">词汇量定级</view>
+  <view class="page-subtitle">根据熟悉程度回答 18 个单词，估算学习起点。</view>
+
+  <view wx:if="{{loading}}" class="loading-note">正在准备不同级别的词汇…</view>
+  <view wx:elif="{{loadError}}" class="card placement-panel">
+    <view class="placement-title">词库暂时无法加载</view>
+    <view class="placement-help">请连接网络后返回重试。</view>
+    <button class="primary-button" bindtap="finish">返回</button>
+  </view>
+
+  <block wx:elif="{{!finished && current}}">
+    <view class="placement-progress"><view style="width: {{percent}}%;"></view></view>
+    <view class="placement-progress-copy"><text>{{index + 1}} / {{total}}</text><text>{{current.cefr}}</text></view>
+    <view class="card placement-panel">
+      <view class="placement-topic">{{current.topic || 'WORD ATLAS'}}</view>
+      <view class="placement-word">{{current.word}}</view>
+      <view class="placement-ipa">{{current.ipa}}</view>
+      <button wx:if="{{current.audioUk || current.audioUs}}" class="placement-audio" bindtap="playPronunciation">◖ 播放发音</button>
+      <view wx:if="{{peek}}" class="placement-meaning">{{current.fullMeaning}}</view>
+      <button class="placement-peek" bindtap="togglePeek">{{peek ? '隐藏释义' : '查看释义'}}</button>
+    </view>
+    <view class="placement-question">你对这个单词的熟悉程度</view>
+    <view class="placement-choices">
+      <button data-answer="know" bindtap="chooseAnswer"><text>认识</text><text>我知道它的意思</text></button>
+      <button data-answer="fuzzy" bindtap="chooseAnswer"><text>模糊</text><text>好像见过但不确定</text></button>
+      <button data-answer="unknown" bindtap="chooseAnswer"><text>不认识</text><text>这是一个新单词</text></button>
+    </view>
+    <button wx:if="{{index > 0}}" class="placement-back" bindtap="stepBack">← 上一个</button>
+  </block>
+
+  <view wx:elif="{{finished && result}}" class="card placement-result">
+    <view class="page-kicker">YOUR VOCABULARY ESTIMATE</view>
+    <view class="placement-estimate">{{result.estimatedVocab}}<text>词</text></view>
+    <view class="placement-level">{{result.cefrCode}} · {{result.cefrName}}</view>
+    <view class="placement-band">参考雅思词汇区间 {{result.ieltsBand}}</view>
+    <view class="placement-bars">
+      <view wx:for="{{result.levels}}" wx:key="code" class="placement-bar-row">
+        <text>{{item.code}}</text><view><view style="width: {{item.percent}}%;"></view></view><text>{{item.percent}}%</text>
+      </view>
+    </view>
+    <view class="placement-recommend">建议从 {{result.startCode}} · {{result.startName}} 开始学习</view>
+    <button class="placement-restart" bindtap="createPoster">生成定级海报</button>
+    <button class="placement-restart" open-type="share">分享定级页面</button>
+    <button class="primary-button" bindtap="applyLevel">{{applied ? '已应用学习起点' : '应用学习起点'}}</button>
+    <button class="placement-restart" bindtap="restart">重新测一次</button>
+    <button class="placement-back" bindtap="finish">返回我的学习</button>
+    <view class="placement-disclaimer">结果根据本次自我评估估算，仅用于推荐学习起点。</view>
+  </view>
+</view>
+<canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

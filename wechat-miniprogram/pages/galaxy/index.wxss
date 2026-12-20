@@ -1,0 +1,17 @@
+.galaxy-page { min-height: 100vh; box-sizing: border-box; padding: 34rpx 30rpx 26rpx; overflow: hidden; color: #eef1f6; background: radial-gradient(ellipse at 50% 48%, #1c2940 0%, #111b2b 52%, #0d1523 100%); }
+.galaxy-heading { position: relative; z-index: 1; }
+.galaxy-kicker { color: #c8a875; font-size: 16rpx; letter-spacing: 4rpx; }
+.galaxy-title { margin-top: 8rpx; font-family: Georgia,"Songti SC",serif; font-size: 42rpx; font-weight: 600; }
+.galaxy-subtitle { margin-top: 7rpx; color: #99a8bd; font-size: 20rpx; }
+.galaxy-stage { position: relative; height: 66vh; min-height: 640rpx; margin: 14rpx -30rpx 0; }
+.galaxy-canvas { width: 100%; height: 100%; }
+.galaxy-center-mark { position: absolute; top: 50%; left: 50%; color: rgba(244,210,153,.78); font-size: 30rpx; text-shadow: 0 0 28rpx rgba(240,197,131,.75); transform: translate(-50%,-50%); pointer-events: none; }
+.galaxy-loading { position: absolute; top: 46%; width: 100%; color: #a4afc0; font-size: 22rpx; text-align: center; pointer-events: none; }
+.galaxy-legend { display: flex; justify-content: center; gap: 30rpx; margin-top: -4rpx; color: #aab5c5; font-size: 19rpx; }
+.galaxy-legend view { display: flex; align-items: center; gap: 9rpx; }
+.legend-dot { width: 13rpx; height: 13rpx; border-radius: 50%; }
+.dot-new { background: #77869e; }.dot-learning { background: #83d3cf; }.dot-mastered { background: #f1c77f; }
+.galaxy-controls { display: flex; align-items: center; justify-content: center; gap: 20rpx; margin-top: 28rpx; }
+.galaxy-controls button { min-width: 92rpx; height: 68rpx; padding: 0 24rpx; border: 1rpx solid rgba(225,232,243,.13); border-radius: 18rpx; background: rgba(255,255,255,.055); color: #e7d0a5; font-size: 24rpx; line-height: 68rpx; }
+.galaxy-controls button:nth-child(2) { min-width: 210rpx; color: #d9e0ea; font-size: 20rpx; }
+.galaxy-tip { margin-top: 16rpx; color: #718097; font-size: 18rpx; text-align: center; }

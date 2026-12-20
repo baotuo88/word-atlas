@@ -1,0 +1,54 @@
+<view wx:if="{{loading}}" class="page-wrap word-detail-page"><view class="card detail-state">正在加载词条…</view></view>
+<view wx:elif="{{loadError}}" class="page-wrap word-detail-page"><view class="card detail-state"><view class="empty-title">词条暂时无法加载</view><button class="primary-button" bindtap="retry">重新加载</button></view></view>
+<view wx:elif="{{word}}" class="page-wrap word-detail-page">
+  <view class="detail-label">WORD ATLAS · {{word.cefr || 'VOCABULARY'}}</view>
+  <view class="detail-card">
+    <image wx:if="{{word.image}}" class="detail-image" src="{{word.image}}" mode="aspectFill" />
+    <view class="detail-word">{{word.word}}</view>
+    <view class="detail-ipa">{{word.ipa}}</view>
+    <view wx:if="{{word.audioUk || word.audioUs}}" class="audio-row">
+      <button wx:if="{{word.audioUk}}" data-accent="uk" bindtap="playPronunciation">◖ 英式发音</button>
+      <button wx:if="{{word.audioUs}}" data-accent="us" bindtap="playPronunciation">◖ 美式发音</button>
+    </view>
+    <view class="detail-divider"></view>
+    <view class="meaning-label">词义</view>
+    <view class="detail-meaning">{{word.meaning}}</view>
+    <view wx:if="{{learned}}" class="learned-pill">✓ 已加入学习记录</view>
+    <view wx:if="{{known}}" class="learned-pill known-pill">✦ 已标记为认识</view>
+  </view>
+
+  <view class="section-heading">例句 <text>IN CONTEXT</text></view>
+  <view wx:if="{{word.example}}" class="example-card card">
+    <view class="example-index">例句 1</view>
+    <view class="example-en">{{word.example}}</view>
+    <view class="example-zh">{{word.exampleZh}}</view>
+    <button wx:if="{{word.audioExample}}" class="example-audio" data-second="false" bindtap="playExample">播放例句发音</button>
+  </view>
+  <view wx:if="{{word.example2}}" class="example-card card">
+    <view class="example-index">例句 2</view>
+    <view class="example-en">{{word.example2}}</view>
+    <view class="example-zh">{{word.example2Zh}}</view>
+    <button wx:if="{{word.audioExample2}}" class="example-audio" data-second="true" bindtap="playExample">播放例句发音</button>
+  </view>
+
+  <view wx:if="{{word.senses.length > 1}}" class="extra-card card">
+    <view class="extra-heading">更多释义</view>
+    <view wx:for="{{word.senses}}" wx:key="index" class="sense-row"><text>{{item.pos}}</text>{{item.zh}}</view>
+  </view>
+  <view wx:if="{{word.families.length || word.synonyms.length || word.antonyms.length}}" class="extra-card card">
+    <view wx:if="{{word.families.length}}" class="extra-line"><text>词族</text>{{word.familyText}}</view>
+    <view wx:if="{{word.synonyms.length}}" class="extra-line"><text>近义词</text>{{word.synonymText}}</view>
+    <view wx:if="{{word.antonyms.length}}" class="extra-line"><text>反义词</text>{{word.antonymText}}</view>
+  </view>
+  <view wx:if="{{word.tip}}" class="tip-card">学习提示 · {{word.tip}}</view>
+
+  <view class="detail-actions">
+    <button class="favorite-button" bindtap="createPoster">生成分享海报</button>
+    <button class="favorite-button" open-type="share">分享这个单词</button>
+    <button class="favorite-button {{favorite ? 'is-favorite' : ''}}" bindtap="toggleFavorite">{{favorite ? '★ 已收藏' : '☆ 收藏单词'}}</button>
+    <button class="favorite-button {{known ? 'is-favorite' : ''}}" bindtap="toggleKnown">{{known ? '✦ 已认识' : '标记认识'}}</button>
+    <button class="primary-button practice-button" bindtap="practiceWord">练习这个词 <text>→</text></button>
+  </view>
+  <view class="attribution">Word Atlas contributors · CC BY 4.0</view>
+</view>
+<canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

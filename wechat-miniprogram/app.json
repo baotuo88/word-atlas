@@ -1,0 +1,39 @@
+{
+  "pages": [
+    "pages/today/index",
+    "pages/vocabulary/index",
+    "pages/practice/index",
+    "pages/profile/index",
+    "pages/learn/index",
+    "pages/placement/index",
+    "pages/galaxy/index",
+    "pages/word/index",
+    "pages/about/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "宝拓开口说英语",
+    "navigationBarBackgroundColor": "#101827",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#101827",
+    "backgroundTextStyle": "light"
+  },
+  "permission": {
+    "scope.record": {
+      "desc": "用于录制英语跟读练习，方便你回听自己的朗读"
+    }
+  },
+  "tabBar": {
+    "color": "#8290a5",
+    "selectedColor": "#e9bd7f",
+    "backgroundColor": "#111b2b",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/today/index", "text": "首页" },
+      { "pagePath": "pages/vocabulary/index", "text": "词库" },
+      { "pagePath": "pages/practice/index", "text": "练习" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,24 @@
+<view class="page-wrap about-page">
+  <view class="about-hero card">
+    <view class="about-mark">✦</view>
+    <view class="about-kicker">ABOUT BAOTUO ENGLISH</view>
+    <view class="about-title">一词一画，慢慢点亮。</view>
+    <view class="about-copy">宝拓开口说英语以真实词条、例句和间隔复习，陪你把单词从眼熟练到会用。</view>
+    <view class="about-count">当前可用 {{wordCount}} 个词条 · {{source}}</view>
+  </view>
+
+  <view class="about-section card">
+    <view class="about-heading">让记忆多走一步</view>
+    <view class="about-item"><text>01</text><view><text class="about-item-title">先认识</text><view>通过释义、例句、插图和英美发音建立单词印象。</view></view></view>
+    <view class="about-item"><text>02</text><view><text class="about-item-title">再回忆</text><view>结合选义、听音、看图和拼写练习主动提取记忆。</view></view></view>
+    <view class="about-item"><text>03</text><view><text class="about-item-title">适时复习</text><view>根据 FSRS 记忆调度安排复习，错题会在稍后再次出现。</view></view></view>
+  </view>
+
+  <view class="about-section card">
+    <view class="about-heading">隐私与内容</view>
+    <view class="about-paragraph">学习记录默认保存在当前设备，可在「我的」页面手动导出备份。开口跟读录音用于本机回听，不会自动上传或进行发音评分。</view>
+    <view class="about-paragraph">词库与演示图片来源于 Word Atlas contributors，遵循 CC BY 4.0。使用或改编内容时请保留来源署名。</view>
+    <button class="repository-button" bindtap="copyRepository">复制原项目 GitHub 地址</button>
+  </view>
+  <view class="about-footer">宝拓开口说英语 · 为每一段持续学习留下一点光</view>
+</view>

@@ -1,0 +1,75 @@
+page {
+  min-height: 100%;
+  background: #101827;
+  color: #f7f3e9;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 28rpx;
+}
+
+button {
+  margin: 0;
+  border: 0;
+  border-radius: 20rpx;
+  font: inherit;
+}
+
+button::after {
+  border: 0;
+}
+
+.page-wrap {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 40rpx 36rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.eyebrow {
+  color: #9eabc0;
+  font-size: 22rpx;
+  letter-spacing: 3rpx;
+}
+
+.muted {
+  color: #a8b2c1;
+}
+
+.card {
+  border: 1rpx solid rgba(208, 221, 242, 0.12);
+  border-radius: 28rpx;
+  background: #182337;
+}
+
+.primary-button {
+  display: flex;
+  min-height: 104rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22rpx;
+  background: #e6b978;
+  color: #182033;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.secondary-button {
+  display: flex;
+  min-height: 82rpx;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12rpx;
+  border: 1rpx solid rgba(230, 185, 120, 0.32);
+  border-radius: 20rpx;
+  background: rgba(230, 185, 120, 0.07);
+  color: #e6c18b;
+  font-size: 25rpx;
+}
+
+.poster-canvas {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 360px;
+  height: 480px;
+  opacity: 0.01;
+  pointer-events: none;
+}

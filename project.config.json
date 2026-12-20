@@ -1,0 +1,29 @@
+{
+  "description": "宝拓开口说英语微信小程序",
+  "packOptions": {
+    "ignore": [
+      { "type": "folder", "value": "src" },
+      { "type": "folder", "value": "public" },
+      { "type": "folder", "value": "docs" },
+      { "type": "folder", "value": "data" },
+      { "type": "folder", "value": "scripts" },
+      { "type": "folder", "value": "e2e" },
+      { "type": "file", "value": "README.md" }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "postcss": true,
+    "minified": true,
+    "compileWorklet": false,
+    "minifyWXML": true,
+    "minifyWXSS": true,
+    "uploadWithSourceMap": false
+  },
+  "compileType": "miniprogram",
+  "appid": "wxcb2225b9a52f7c42",
+  "projectname": "宝拓开口说英语",
+  "miniprogramRoot": "wechat-miniprogram/",
+  "condition": {}
+}

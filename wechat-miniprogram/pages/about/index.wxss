@@ -1,0 +1,15 @@
+.about-page { padding-top: 30rpx; padding-bottom: 60rpx; }
+.about-hero { padding: 38rpx 28rpx; text-align: center; background: radial-gradient(circle at 50% 0,rgba(230,185,120,.13),transparent 65%),#19263a; }
+.about-mark { color: #eac78f; font-size: 52rpx; }
+.about-kicker { margin-top: 4rpx; color: #cdb17f; font-size: 15rpx; letter-spacing: 4rpx; }
+.about-title { margin-top: 17rpx; color: #f4ebdc; font-family: Georgia,"Songti SC",serif; font-size: 37rpx; font-weight: 600; }
+.about-copy { margin-top: 13rpx; color: #aab6c7; font-size: 21rpx; line-height: 1.7; }
+.about-count { margin-top: 20rpx; color: #d9b980; font-size: 18rpx; }
+.about-section { margin-top: 18rpx; padding: 24rpx 22rpx; }
+.about-heading { margin-bottom: 18rpx; color: #e9e5dc; font-size: 24rpx; font-weight: 650; }
+.about-item { display: flex; gap: 15rpx; padding: 15rpx 0; border-top: 1rpx solid rgba(208,221,242,.07); color: #a0adbf; font-size: 19rpx; line-height: 1.55; }
+.about-item>text { color: #d6b47e; font-family: Georgia,serif; }
+.about-item-title { display: block; margin-bottom: 4rpx; color: #e4e8ee; font-size: 20rpx; font-weight: 650; }
+.about-paragraph { margin-top: 12rpx; color: #a0adbf; font-size: 19rpx; line-height: 1.7; }
+.repository-button { margin-top: 20rpx; border: 1rpx solid rgba(233,189,127,.27); border-radius: 14rpx; background: rgba(233,189,127,.09); color: #e9bd7f; font-size: 19rpx; }
+.about-footer { margin-top: 23rpx; color: #718097; font-size: 17rpx; text-align: center; }

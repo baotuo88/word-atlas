@@ -1,0 +1,106 @@
+<view class="page-wrap learn-page">
+  <view class="learn-head">
+    <view class="learn-kicker">BAOTUO ENGLISH</view>
+    <view class="learn-title">{{sessionTitle}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading card"><view class="loading-mark">✧</view>正在为你准备词汇…</view>
+  <view wx:elif="{{loadError}}" class="summary card">
+    <view class="summary-symbol">!</view><view class="summary-title">词库暂时无法加载</view>
+    <view class="summary-copy">请检查网络连接后重试。</view>
+    <button class="primary-button" bindtap="finish">返回</button>
+  </view>
+  <view wx:elif="{{emptySession}}" class="summary card">
+    <view class="summary-symbol">✦</view><view class="summary-title">{{mode === 'review' ? '错题本已经清空' : mode === 'due' ? '今天没有到期单词' : '暂时没有可练习的词'}}</view>
+    <view class="summary-copy">{{mode === 'review' ? '新遇到的错题会自动加入这里。' : mode === 'due' ? '复习计划已完成，明天再来看看。' : '回到首页，开启一组新的练习吧。'}}</view>
+    <button class="primary-button" bindtap="backToHome">回到首页</button>
+  </view>
+  <block wx:elif="{{!finished && question}}">
+    <view class="progress-row">
+      <view class="progress-track"><view class="progress-fill" style="width: {{progressPercent}}%;"></view></view>
+      <text class="progress-count">{{index + 1}} / {{total}}</text>
+    </view>
+
+    <view class="question-label">{{question.mode === 'intro' ? '先认识这个新单词' : question.mode === 'spell' ? '根据释义和例句拼出英文单词' : question.mode === 'picture' ? '根据图片选择对应的英文单词' : question.mode === 'listen' || question.mode === 'listen-us' ? '听发音，选择对应的中文释义' : '选择最贴近的中文释义'}}</view>
+    <view wx:if="{{question.mode === 'intro'}}" class="question-card card intro-card">
+      <view wx:if="{{question.cefr}}" class="cefr-tag">{{question.cefr}}</view>
+      <image wx:if="{{question.image}}" class="word-image" src="{{question.image}}" mode="aspectFill" lazy-load />
+      <view class="headword">{{question.word}}</view>
+      <view class="ipa">{{question.ipa}}</view>
+      <view class="intro-meaning">{{question.meaning}}</view>
+      <view class="listen-controls">
+        <button wx:if="{{question.audioUk}}" data-accent="uk" bindtap="replayIntro">◖ 英式发音</button>
+        <button wx:if="{{question.audioUs}}" data-accent="us" bindtap="replayIntro">◖ 美式发音</button>
+      </view>
+      <view wx:if="{{question.example}}" class="question-rule"></view>
+      <view wx:if="{{question.example}}" class="question-prompt">{{question.example}}</view>
+      <view wx:if="{{question.exampleZh}}" class="example-zh">{{question.exampleZh}}</view>
+      <view wx:if="{{question.example2}}" class="intro-example-extra">{{question.example2}}</view>
+      <view wx:if="{{question.example2Zh}}" class="example-zh">{{question.example2Zh}}</view>
+    </view>
+    <view wx:else class="question-card card">
+      <view wx:if="{{question.cefr}}" class="cefr-tag">{{question.cefr}}</view>
+      <image wx:if="{{question.mode === 'picture' && question.image}}" class="word-image" src="{{question.image}}" mode="aspectFill" lazy-load />
+      <view wx:if="{{question.mode === 'listen' || question.mode === 'listen-us'}}" class="listen-controls">
+        <button wx:if="{{question.audioUk}}" data-accent="uk" bindtap="replayQuestion">◖ 英式</button>
+        <button wx:if="{{question.audioUs}}" data-accent="us" bindtap="replayQuestion">◖ 美式</button>
+      </view>
+      <view wx:if="{{question.mode === 'meaning'}}" class="headword">{{question.word}}</view>
+      <view wx:if="{{question.mode === 'meaning'}}" class="ipa">{{question.ipa}}</view>
+      <view wx:if="{{question.mode === 'spell'}}" class="spell-definition">{{question.meaning}}</view>
+      <image wx:if="{{question.mode === 'spell' && question.image}}" class="word-image spell-image" src="{{question.image}}" mode="aspectFit" lazy-load />
+      <view class="question-rule"></view>
+      <view class="question-prompt">{{question.mode === 'spell' ? question.example : '这个单词最接近下面哪个意思？'}}</view>
+    </view>
+
+    <view wx:if="{{question.mode === 'spell'}}" class="spell-answer-card card">
+      <input class="spell-input" value="{{inputValue}}" placeholder="输入英文拼写" confirm-type="done" bindinput="onSpellingInput" bindconfirm="submitSpelling" disabled="{{answered}}" />
+      <view wx:if="{{spellHint && !answered}}" class="spell-hint">提示字母：{{spellHint}}</view>
+      <view wx:if="{{!answered}}" class="spell-actions"><button bindtap="revealSpellingHint" disabled="{{hintCount >= question.word.length - 1}}">给我一个提示</button><button class="spell-submit" bindtap="submitSpelling">确认拼写</button></view>
+      <view wx:if="{{answered}}" class="spell-result">你的答案：{{inputValue || selectedId}}<text wx:if="{{!correct}}">　正确拼写：{{question.word}}</text></view>
+    </view>
+
+    <view wx:if="{{question.mode !== 'spell' && question.mode !== 'intro'}}" class="options">
+      <button wx:for="{{question.options}}" wx:key="id"
+        class="option {{answered && item.id === question.answerId ? 'option-correct' : ''}} {{answered && item.id === selectedId && !correct ? 'option-wrong' : ''}}"
+        data-id="{{item.id}}" bindtap="chooseAnswer" disabled="{{answered}}">
+        <text class="option-dot">{{item.letter}}</text><text class="option-text">{{item.text}}</text>
+        <text wx:if="{{answered && item.id === question.answerId}}" class="option-state">✓</text>
+        <text wx:elif="{{answered && item.id === selectedId && !correct}}" class="option-state">×</text>
+      </button>
+    </view>
+
+    <view wx:if="{{answered}}" class="feedback card {{correct ? 'feedback-good' : 'feedback-miss'}}">
+      <view class="feedback-title">{{correct ? '答对了，继续保持。' : '没关系，再记住正确答案。'}}</view>
+      <view wx:if="{{question.mode !== 'spell'}}" class="example">{{question.example}}</view>
+      <view class="example-zh">{{question.exampleZh}}</view>
+      <view wx:if="{{!correct && !question.retry}}" class="retry-note">这道错题会在后面的题目之后再练一次。</view>
+      <view wx:if="{{question.retry}}" class="retry-note">错题巩固练习不重复计入今日答题统计。</view>
+    </view>
+    <button wx:if="{{question.mode === 'intro'}}" class="primary-button continue-button" bindtap="nextQuestion">
+      开始回忆练习 <text>→</text>
+    </button>
+    <button wx:elif="{{answered}}" class="primary-button continue-button" bindtap="nextQuestion">
+      {{index + 1 === total ? '查看练习结果' : '下一题'}} <text>→</text>
+    </button>
+  </block>
+
+  <view wx:elif="{{finished}}" class="summary-card">
+    <view class="summary-symbol">✦</view>
+    <view class="summary-kicker">SESSION COMPLETE</view>
+    <view class="summary-title">这一组，完成得很好。</view>
+    <view class="summary-copy">你已经为今天的坚持，添上了新的一笔。</view>
+    <view class="result-panel">
+      <view class="result-item"><view class="result-value">{{completed}}</view><view class="result-label">完成题目</view></view>
+      <view class="result-divider"></view>
+      <view class="result-item"><view class="result-value">{{sessionCorrect}}</view><view class="result-label">答对题目</view></view>
+      <view class="result-divider"></view>
+      <view class="result-item"><view class="result-value">{{sessionAccuracy}}%</view><view class="result-label">本组正确率</view></view>
+    </view>
+    <view class="result-note">学习记录已保存在这台设备上。</view>
+    <button class="secondary-button" bindtap="createPoster">生成练习结果海报</button>
+    <button class="secondary-button" open-type="share">分享练习结果</button>
+    <button class="primary-button" bindtap="finish">返回学习首页</button>
+  </view>
+</view>
+<canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

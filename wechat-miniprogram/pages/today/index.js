@@ -1,0 +1,180 @@
+const { getCurrentStreak, getDueIds, getTodayAnswers, getTodayNewWords } = require("../../core/progress");
+const { loadProgress, updateStudyLevel } = require("../../services/progress");
+const { loadVocabulary } = require("../../services/atlas");
+const words = require("../../data/seed");
+const { playCue } = require("../../services/sfx");
+const { resolveMediaSource } = require("../../services/media");
+const { loadSettings, updateSettings } = require("../../services/settings");
+
+Page({
+  data: {
+    greeting: "",
+    dateLabel: "",
+    learned: 0,
+    totalWords: words.length,
+    todayAnswers: 0,
+    dailyGoal: 10,
+    todayPercent: 0,
+    streak: 0,
+    accuracy: 0,
+    wrongCount: 0,
+    dueCount: 0,
+    newRemaining: 0,
+    favoriteCount: 0,
+    dailyWord: null,
+    activeSession: null,
+    demoMode: true,
+    showOnboarding: false,
+    onboardingLevel: "A2",
+    onboardingDailyNew: 10,
+    onboardingLevels: [
+      { value: "A2", title: "基础", description: "从日常词汇开始" },
+      { value: "B1", title: "进阶", description: "稳步扩大表达" },
+      { value: "B2", title: "中高", description: "面向更复杂语境" },
+      { value: "C1", title: "高级", description: "深入掌握学术词汇" },
+    ],
+    onboardingGoals: [5, 10, 15, 20],
+    week: [],
+    levelCards: [],
+    featuredTopics: [],
+  },
+
+  onShow() {
+    const progress = loadProgress();
+    this.progress = progress;
+    const settings = loadSettings();
+    getApp().globalData.progress = progress;
+    const hour = new Date().getHours();
+    const greeting = hour < 11 ? "早上好" : hour < 18 ? "下午好" : "晚上好";
+    const now = new Date();
+    const dateLabel = `${now.getMonth() + 1}月${now.getDate()}日 · ${["周日", "周一", "周二", "周三", "周四", "周五", "周六"][now.getDay()]}`;
+    const todayAnswers = getTodayAnswers(progress);
+    const week = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - index));
+      const count = getTodayAnswers(progress, date);
+      return { label: ["日", "一", "二", "三", "四", "五", "六"][date.getDay()], count, today: index === 6, height: count ? Math.max(8, Math.min(100, Math.round((count / Math.max(progress.dailyGoal, 10)) * 100))) : 4 };
+    });
+    const dayNumber = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+    const dailyWord = words[((dayNumber % words.length) + words.length) % words.length];
+    this.setData({
+      greeting,
+      dateLabel,
+      learned: progress.seenIds.length,
+      totalWords: Math.max(words.length, progress.seenIds.length),
+      todayAnswers,
+      dailyGoal: progress.dailyGoal,
+      todayPercent: Math.min(100, Math.round((todayAnswers / progress.dailyGoal) * 100)),
+      streak: getCurrentStreak(progress),
+      accuracy: progress.answers ? Math.round((progress.correct / progress.answers) * 100) : 0,
+      wrongCount: progress.incorrectIds.length,
+      dueCount: getDueIds(progress).length,
+      newRemaining: Math.max(0, loadSettings().dailyNew - getTodayNewWords(progress)),
+      favoriteCount: progress.favoriteIds.length,
+      dailyWord,
+      activeSession: progress.session,
+      showOnboarding: !settings.onboarded,
+      onboardingLevel: progress.startLevel === "all" ? "A2" : progress.startLevel,
+      onboardingDailyNew: settings.dailyNew,
+      week,
+    });
+    loadVocabulary().then((catalog) => {
+      if (!catalog.words.length) return;
+      const featuredWord = catalog.words[((dayNumber % catalog.words.length) + catalog.words.length) % catalog.words.length];
+      this.setData({
+        totalWords: Math.max(catalog.words.length, progress.seenIds.length),
+        dailyWord: { ...featuredWord, image: resolveMediaSource(featuredWord.image) },
+        demoMode: catalog.source !== "remote",
+        levelCards: (catalog.cefr || []).map((level) => {
+          const levelWords = catalog.words.filter((word) => word.cefr === level);
+          const learned = levelWords.filter((word) => progress.seenIds.includes(word.id) || progress.knownIds.includes(word.id)).length;
+          return { level, total: levelWords.length, learned, percent: levelWords.length ? Math.round((learned / levelWords.length) * 100) : 0, active: progress.startLevel === level };
+        }),
+        featuredTopics: (catalog.topics || []).slice(0, 6).map(([key, label]) => ({ key, label })),
+      });
+    }).catch((error) => console.warn("加载每日词汇失败", error));
+  },
+
+  startLearning() {
+    playCue("start");
+    const session = this.data.activeSession;
+    const query = session
+      ? `?mode=${encodeURIComponent(session.mode)}${session.targetId ? `&id=${encodeURIComponent(session.targetId)}` : ""}`
+      : "?mode=new";
+    wx.navigateTo({ url: `/pages/learn/index${query}` });
+  },
+
+  startReviewOnly() {
+    if (!this.data.dueCount) return wx.showToast({ title: "今天没有到期复习", icon: "none" });
+    playCue("start");
+    wx.navigateTo({ url: "/pages/learn/index?mode=due" });
+  },
+
+  startNewOnly() {
+    if (!this.data.newRemaining) return wx.showToast({ title: "今日新词目标已完成", icon: "none" });
+    playCue("start");
+    wx.navigateTo({ url: "/pages/learn/index?mode=newOnly" });
+  },
+
+  startExtra() {
+    playCue("start");
+    wx.navigateTo({ url: "/pages/learn/index?mode=new&extra=5" });
+  },
+
+  chooseOnboardingLevel(event) { this.setData({ onboardingLevel: event.currentTarget.dataset.level }); },
+  chooseOnboardingGoal(event) { this.setData({ onboardingDailyNew: Number(event.currentTarget.dataset.goal) }); },
+
+  finishOnboarding() {
+    this.progress = updateStudyLevel(this.progress || loadProgress(), this.data.onboardingLevel);
+    getApp().globalData.progress = this.progress;
+    updateSettings({ dailyNew: this.data.onboardingDailyNew, onboarded: true });
+    const todayAnswers = getTodayAnswers(this.progress);
+    this.setData({
+      showOnboarding: false,
+      dailyGoal: this.progress.dailyGoal,
+      todayPercent: Math.min(100, Math.round((todayAnswers / this.progress.dailyGoal) * 100)),
+      newRemaining: Math.max(0, this.data.onboardingDailyNew - getTodayNewWords(this.progress)),
+    });
+    playCue("complete");
+  },
+
+  startOnboardingPlacement() {
+    wx.navigateTo({ url: "/pages/placement/index" });
+    playCue("start");
+  },
+
+  startReview() {
+    if (!this.data.dueCount) {
+      wx.showToast({ title: "今天还没有到期复习的单词", icon: "none" });
+      return;
+    }
+    wx.navigateTo({ url: "/pages/learn/index?mode=due" });
+    playCue("start");
+  },
+
+  startMistakes() {
+    if (!this.data.wrongCount) {
+      wx.showToast({ title: "错题本还空着，继续保持", icon: "none" });
+      return;
+    }
+    wx.navigateTo({ url: "/pages/learn/index?mode=review" });
+    playCue("start");
+  },
+
+  openVocabulary() {
+    wx.switchTab({ url: "/pages/vocabulary/index" });
+  },
+
+  openLevel(event) {
+    wx.setStorageSync("baotuo:vocabulary:pendingFilter", { level: event.currentTarget.dataset.level });
+    wx.switchTab({ url: "/pages/vocabulary/index" });
+  },
+
+  openTopic(event) {
+    wx.setStorageSync("baotuo:vocabulary:pendingFilter", { topic: event.currentTarget.dataset.topic });
+    wx.switchTab({ url: "/pages/vocabulary/index" });
+  },
+
+  openDailyWord() {
+    if (this.data.dailyWord) wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(this.data.dailyWord.id)}` });
+  },
+});
