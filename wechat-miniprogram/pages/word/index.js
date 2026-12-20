@@ -7,9 +7,10 @@ const { sharePoster } = require("../../services/poster");
 const { playCue } = require("../../services/sfx");
 const { applyTheme } = require("../../services/theme");
 const { resolveWordRelations } = require("../../core/word-relations");
+const { tokenizeSentence } = require("../../core/sentence-lookup");
 
 Page({
-  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark" },
+  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark", quickLookup: null },
 
   onLoad(options) {
     this.wordId = decodeURIComponent(options.id || "");
@@ -61,6 +62,9 @@ Page({
       loadVocabulary().then((catalog) => {
         if (this.unloaded || requestId !== this.relationRequestId || !this.word) return;
         this.word = { ...this.word, ...resolveWordRelations(this.word, catalog.words) };
+        this.lookupCatalog = catalog.words;
+        this.word.exampleSegments = tokenizeSentence(this.word.example, catalog.words, this.word.id);
+        this.word.example2Segments = tokenizeSentence(this.word.example2, catalog.words, this.word.id);
         this.setData({ word: this.word });
       }).catch((error) => console.warn("加载关联词条失败", error));
       const settings = loadSettings();
@@ -119,6 +123,30 @@ Page({
     const id = event.currentTarget.dataset.id;
     if (!id) return;
     wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(id)}` });
+  },
+
+  openSentenceLookup(event) {
+    const id = event.currentTarget.dataset.id;
+    const entry = id && this.lookupCatalog?.find((item) => item.id === id);
+    if (!entry) return;
+    this.setData({ quickLookup: entry });
+  },
+
+  closeSentenceLookup() { this.setData({ quickLookup: null }); },
+  stopLookupTap() {},
+
+  playLookupPronunciation() {
+    const entry = this.data.quickLookup;
+    if (!entry) return;
+    const settings = loadSettings();
+    playAudio(settings.accent === "us" ? (entry.audioUs || entry.audioUk) : (entry.audioUk || entry.audioUs));
+  },
+
+  openLookupWord() {
+    const entry = this.data.quickLookup;
+    if (!entry?.id) return;
+    this.setData({ quickLookup: null });
+    wx.navigateTo({ url: `/pages/word/index?id=${encodeURIComponent(entry.id)}` });
   },
 
   retry() { this.loadDetails(); },

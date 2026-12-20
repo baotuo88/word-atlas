@@ -20,13 +20,13 @@
   <view class="section-heading">例句 <text>IN CONTEXT</text></view>
   <view wx:if="{{word.example}}" class="example-card card">
     <view class="example-index">例句 1</view>
-    <view class="example-en">{{word.example}}</view>
+    <view class="example-en"><block wx:for="{{word.exampleSegments}}" wx:key="index"><button wx:if="{{item.id}}" class="sentence-lookup-word" data-id="{{item.id}}" bindtap="openSentenceLookup">{{item.text}}</button><text wx:else>{{item.text}}</text></block><text wx:if="{{!word.exampleSegments}}">{{word.example}}</text></view>
     <view class="example-zh">{{word.exampleZh}}</view>
     <button wx:if="{{word.audioExample}}" class="example-audio" data-second="false" bindtap="playExample">播放例句发音</button>
   </view>
   <view wx:if="{{word.example2}}" class="example-card card">
     <view class="example-index">例句 2</view>
-    <view class="example-en">{{word.example2}}</view>
+    <view class="example-en"><block wx:for="{{word.example2Segments}}" wx:key="index"><button wx:if="{{item.id}}" class="sentence-lookup-word" data-id="{{item.id}}" bindtap="openSentenceLookup">{{item.text}}</button><text wx:else>{{item.text}}</text></block><text wx:if="{{!word.example2Segments}}">{{word.example2}}</text></view>
     <view class="example-zh">{{word.example2Zh}}</view>
     <button wx:if="{{word.audioExample2}}" class="example-audio" data-second="true" bindtap="playExample">播放例句发音</button>
   </view>
@@ -50,5 +50,13 @@
     <button class="primary-button practice-button" bindtap="practiceWord">练习这个词 <text>→</text></button>
   </view>
   <view class="attribution">Word Atlas contributors · CC BY 4.0</view>
+</view>
+<view wx:if="{{quickLookup}}" class="lookup-mask" bindtap="closeSentenceLookup">
+  <view class="lookup-panel card" catchtap="stopLookupTap">
+    <view class="lookup-panel-head"><text class="lookup-panel-word">{{quickLookup.word}}</text><text wx:if="{{quickLookup.cefr}}" class="lookup-panel-level">{{quickLookup.cefr}}</text><button class="lookup-panel-close" bindtap="closeSentenceLookup">关闭</button></view>
+    <view wx:if="{{quickLookup.ipa}}" class="lookup-panel-ipa">{{quickLookup.ipa}}</view>
+    <view class="lookup-panel-meaning">{{quickLookup.meaning}}</view>
+    <view class="lookup-panel-actions"><button wx:if="{{quickLookup.audioUk || quickLookup.audioUs}}" class="favorite-button" bindtap="playLookupPronunciation">播放发音</button><button class="primary-button" bindtap="openLookupWord">打开完整词卡 →</button></view>
+  </view>
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>
