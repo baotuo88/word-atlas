@@ -6,6 +6,7 @@ const { loadVocabulary, loadWordEntry } = require("../../services/atlas");
 const { playAudio } = require("../../services/audio");
 const { playCue } = require("../../services/sfx");
 const { buildPracticePool } = require("../../core/practice");
+const { applyTheme } = require("../../services/theme");
 
 const MODES = [
   { id: "word", label: "单词拼写", hint: "根据中文释义写出英文" },
@@ -58,9 +59,11 @@ Page({
     spokenSeconds: 0,
     catalogLoading: true,
     catalogSource: "sample",
+    themeClass: "theme-dark",
   },
 
   onShow() {
+    this.setData({ themeClass: applyTheme() });
     this.progress = loadProgress();
     this.ensureAudioTools();
     this.loadCatalog();

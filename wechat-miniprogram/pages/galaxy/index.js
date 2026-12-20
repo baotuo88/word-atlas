@@ -5,12 +5,15 @@ const { playAudio } = require("../../services/audio");
 const { loadSettings } = require("../../services/settings");
 const { AMBIENCE_BASE_URL } = require("../../config");
 const { sharePoster } = require("../../services/poster");
+const { applyTheme } = require("../../services/theme");
 const { findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
 
 const STATE_COLORS = { new: "#77869e", seen: "#91a9c6", learning: "#83d3cf", mastered: "#f1c77f" };
 
 Page({
-  data: { loading: true, total: 0, lit: 0 },
+  data: { loading: true, total: 0, lit: 0, themeClass: "theme-dark" },
+
+  onShow() { this.setData({ themeClass: applyTheme() }); },
 
   onShareAppMessage() {
     const { lit, total } = this.data;

@@ -5,6 +5,7 @@ const words = require("../../data/seed");
 const { playCue } = require("../../services/sfx");
 const { resolveMediaSource } = require("../../services/media");
 const { loadSettings, updateSettings } = require("../../services/settings");
+const { applyTheme } = require("../../services/theme");
 
 Page({
   data: {
@@ -37,9 +38,11 @@ Page({
     week: [],
     levelCards: [],
     featuredTopics: [],
+    themeClass: "theme-dark",
   },
 
   onShow() {
+    this.setData({ themeClass: applyTheme() });
     const progress = loadProgress();
     this.progress = progress;
     const settings = loadSettings();

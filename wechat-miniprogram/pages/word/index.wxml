@@ -1,6 +1,6 @@
-<view wx:if="{{loading}}" class="page-wrap word-detail-page"><view class="card detail-state">正在加载词条…</view></view>
-<view wx:elif="{{loadError}}" class="page-wrap word-detail-page"><view class="card detail-state"><view class="empty-title">词条暂时无法加载</view><button class="primary-button" bindtap="retry">重新加载</button></view></view>
-<view wx:elif="{{word}}" class="page-wrap word-detail-page">
+<view wx:if="{{loading}}" class="page-wrap word-detail-page {{themeClass}}"><view class="card detail-state">正在加载词条…</view></view>
+<view wx:elif="{{loadError}}" class="page-wrap word-detail-page {{themeClass}}"><view class="card detail-state"><view class="empty-title">词条暂时无法加载</view><button class="primary-button" bindtap="retry">重新加载</button></view></view>
+<view wx:elif="{{word}}" class="page-wrap word-detail-page {{themeClass}}">
   <view class="detail-label">WORD ATLAS · {{word.cefr || 'VOCABULARY'}}</view>
   <view class="detail-card">
     <image wx:if="{{word.image}}" class="detail-image" src="{{word.image}}" mode="aspectFill" />

@@ -1,4 +1,4 @@
-<view class="page-wrap home-page">
+<view class="page-wrap home-page {{themeClass}}">
   <view class="home-top">
     <view>
       <view class="greeting">{{greeting}}，</view>

@@ -9,6 +9,7 @@ const { loadSettings } = require("../../services/settings");
 const { playCue } = require("../../services/sfx");
 const { sharePoster } = require("../../services/poster");
 const { resolveMediaSource } = require("../../services/media");
+const { applyTheme } = require("../../services/theme");
 
 Page({
   data: {
@@ -33,6 +34,7 @@ Page({
     inputValue: "",
     spellHint: "",
     hintCount: 0,
+    themeClass: "theme-dark",
   },
 
   onLoad(options) {
@@ -118,6 +120,7 @@ Page({
   },
 
   onShow() {
+    this.setData({ themeClass: applyTheme() });
     if (this.sessionReady) this.syncSpellSetting();
   },
 

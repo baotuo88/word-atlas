@@ -5,16 +5,20 @@ const { resolveMediaSource } = require("../../services/media");
 const { loadSettings } = require("../../services/settings");
 const { sharePoster } = require("../../services/poster");
 const { playCue } = require("../../services/sfx");
+const { applyTheme } = require("../../services/theme");
 
 Page({
-  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false },
+  data: { word: null, favorite: false, learned: false, known: false, loading: true, loadError: false, themeClass: "theme-dark" },
 
   onLoad(options) {
     this.wordId = decodeURIComponent(options.id || "");
     this.loadDetails();
   },
 
-  onShow() { if (this.word) this.refresh(); },
+  onShow() {
+    this.setData({ themeClass: applyTheme() });
+    if (this.word) this.refresh();
+  },
 
   onShareAppMessage() {
     const word = this.word;

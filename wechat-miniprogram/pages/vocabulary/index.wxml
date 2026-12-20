@@ -1,4 +1,4 @@
-<view class="page-wrap vocab-page">
+<view class="page-wrap vocab-page {{themeClass}}">
   <view class="page-kicker">YOUR WORD COLLECTION</view>
   <view class="page-title">我的词库</view>
   <view class="page-subtitle">{{source === 'remote' ? '完整词库' : '离线演示词库'}} · 已认识 {{learned}} 个词</view>

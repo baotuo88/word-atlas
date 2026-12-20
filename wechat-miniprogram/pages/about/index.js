@@ -1,7 +1,10 @@
 const { loadVocabulary } = require("../../services/atlas");
+const { applyTheme } = require("../../services/theme");
 
 Page({
-  data: { wordCount: 0, source: "正在读取词库" },
+  data: { wordCount: 0, source: "正在读取词库", themeClass: "theme-dark" },
+
+  onShow() { this.setData({ themeClass: applyTheme() }); },
 
   onLoad() {
     loadVocabulary().then((catalog) => this.setData({

@@ -1,4 +1,4 @@
-<view class="page-wrap about-page">
+<view class="page-wrap about-page {{themeClass}}">
   <view class="about-hero card">
     <view class="about-mark">✦</view>
     <view class="about-kicker">ABOUT BAOTUO ENGLISH</view>

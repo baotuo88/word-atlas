@@ -9,6 +9,7 @@ const { clearOfflineAudioPack, clearOfflineMediaPack, listOfflineAudioPacks, lis
 const { setAmbience, setVolume } = require("../../services/ambience");
 const { primeCues } = require("../../services/sfx");
 const { makeWebBackup, readBackup } = require("../../services/backup");
+const { applyTheme } = require("../../services/theme");
 const OFFLINE_ATLAS_KEY = "baotuo:offline-atlas-complete";
 const AMBIENCE_OPTIONS = [
   { id: "off", label: "安静", icon: "◌" }, { id: "stars", label: "星空音乐", icon: "✦" },
@@ -87,7 +88,7 @@ Page({
     ambienceOptions: AMBIENCE_OPTIONS,
   },
 
-  onShow() { this.refresh(); this.refreshAudioPacks(); this.refreshMediaPacks(); },
+  onShow() { applyTheme(); this.refresh(); this.refreshAudioPacks(); this.refreshMediaPacks(); },
 
   onHide() {
     if (this.audioDownload) this.audioDownload.cancel();
@@ -97,6 +98,7 @@ Page({
   refresh() {
     this.progress = loadProgress();
     const progress = this.progress;
+    const settings = loadSettings();
     const speaking = getSpeakingStats(progress);
     const activity = getActivityCalendar(progress);
     const reviewForecast = getReviewForecast(progress);
@@ -136,9 +138,10 @@ Page({
       })),
       studyLevelIndex: Math.max(0, STUDY_LEVELS.findIndex((item) => item.value === progress.startLevel)),
       offlineCachedWords: Number(wx.getStorageSync(OFFLINE_ATLAS_KEY) || 0),
-      ...loadSettings(),
-      dailyNewIndex: Math.max(0, DAILY_NEW_VALUES.indexOf(loadSettings().dailyNew)),
-      ambienceVolumePercent: Math.round(loadSettings().ambienceVolume * 100),
+      ...settings,
+      themeClass: applyTheme(settings.theme),
+      dailyNewIndex: Math.max(0, DAILY_NEW_VALUES.indexOf(settings.dailyNew)),
+      ambienceVolumePercent: Math.round(settings.ambienceVolume * 100),
     });
   },
 
@@ -157,6 +160,14 @@ Page({
     this.setData({ [key]: settings[key] });
     if (key !== "sfx" || settings.sfx) playCue("tap");
     if (key === "sfx" && settings.sfx) primeCues();
+  },
+
+  changeTheme(event) {
+    const settings = updateSettings({ theme: event.detail.value ? "light" : "dark" });
+    const themeClass = applyTheme(settings.theme);
+    this.setData({ theme: settings.theme, themeClass });
+    playCue("tap");
+    wx.showToast({ title: settings.theme === "light" ? "已切换浅色主题" : "已切换深色主题", icon: "none" });
   },
 
   async chooseAmbience(event) {

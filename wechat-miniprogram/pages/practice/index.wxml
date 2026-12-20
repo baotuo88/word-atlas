@@ -1,4 +1,4 @@
-<view class="page-wrap practice-page">
+<view class="page-wrap practice-page {{themeClass}}">
   <view wx:if="{{!round && !finished}}">
     <view class="page-kicker">{{mode === 'speaking' ? 'SPEAKING STUDIO' : 'TYPING STUDIO'}}</view>
     <view class="page-title">{{mode === 'speaking' ? '把英语，大声说出来。' : '让手，也记住它们。'}}</view>

@@ -73,3 +73,66 @@ button::after {
   opacity: 0.01;
   pointer-events: none;
 }
+
+/* The mini program uses a dark starry palette by default. These overrides make the
+   persisted light-theme preference visible across every page without duplicating
+   the palette in each page stylesheet. */
+.theme-light.theme-light {
+  background: #f6f1e7 !important;
+  color: #182033 !important;
+}
+
+.theme-light .card,
+.theme-light .summary-card,
+.theme-light .chart-card,
+.theme-light .setting-row,
+.theme-light .offline-card,
+.theme-light .data-card,
+.theme-light .detail-card,
+.theme-light .example-card,
+.theme-light .extra-card {
+  border-color: rgba(24, 32, 51, 0.12) !important;
+  background: #fffdf8 !important;
+  color: #182033 !important;
+}
+
+.theme-light .setting-title,
+.theme-light .section-title,
+.theme-light .page-title,
+.theme-light .detail-word,
+.theme-light .detail-meaning,
+.theme-light .example-en,
+.theme-light .word-name,
+.theme-light .word-grid-name,
+.theme-light .profile-title,
+.theme-light .brand-title,
+.theme-light .hero-title {
+  color: #182033 !important;
+}
+
+.theme-light .setting-hint,
+.theme-light .section-caption,
+.theme-light .page-subtitle,
+.theme-light .muted,
+.theme-light .word-meaning,
+.theme-light .word-grid-meaning,
+.theme-light .example-zh,
+.theme-light .profile-caption,
+.theme-light .date-label,
+.theme-light .footnote {
+  color: #667085 !important;
+}
+
+.theme-light input,
+.theme-light textarea {
+  border-color: rgba(24, 32, 51, 0.15) !important;
+  background: #fffdf8 !important;
+  color: #182033 !important;
+}
+
+.theme-light .galaxy-stage,
+.theme-light .hero-card,
+.theme-light .daily-word-card,
+.theme-light .ambience-card {
+  border-color: rgba(24, 32, 51, 0.12) !important;
+}

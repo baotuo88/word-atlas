@@ -5,9 +5,12 @@ const { playAudio } = require("../../services/audio");
 const { loadSettings } = require("../../services/settings");
 const { playCue } = require("../../services/sfx");
 const { sharePoster } = require("../../services/poster");
+const { applyTheme } = require("../../services/theme");
 
 Page({
-  data: { loading: true, index: 0, total: 18, current: null, peek: false, finished: false, result: null, applied: false },
+  data: { loading: true, index: 0, total: 18, current: null, peek: false, finished: false, result: null, applied: false, themeClass: "theme-dark" },
+
+  onShow() { this.setData({ themeClass: applyTheme() }); },
 
   async onLoad() {
     try {

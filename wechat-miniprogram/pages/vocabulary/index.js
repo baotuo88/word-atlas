@@ -6,6 +6,7 @@ const { AudioPlaylist } = require("../../services/playlist");
 const { resolveAudioSource } = require("../../services/media");
 const { loadSettings } = require("../../services/settings");
 const { searchAtlas } = require("../../core/search");
+const { applyTheme } = require("../../services/theme");
 
 const FILTERS = [
   { id: "all", label: "全部" },
@@ -41,6 +42,7 @@ Page({
     playlistWord: "",
     playlistRepeat: "all",
     viewMode: "list",
+    themeClass: "theme-dark",
   },
 
   onLoad() {
@@ -55,6 +57,7 @@ Page({
   onUnload() { this.playlist?.destroy(); this.playlist = null; },
 
   onShow() {
+    this.setData({ themeClass: applyTheme() });
     this.progress = loadProgress();
     let pending = null;
     try {

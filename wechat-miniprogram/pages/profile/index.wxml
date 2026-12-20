@@ -1,4 +1,4 @@
-<view class="page-wrap profile-page">
+<view class="page-wrap profile-page {{themeClass}}">
   <view class="profile-head">
     <view class="avatar">宝</view>
     <view class="profile-heading"><view class="page-kicker">YOUR LEARNING SPACE</view><view class="profile-title">我的学习</view><view class="profile-caption">每一份坚持，都值得被记录。</view></view>
@@ -84,6 +84,10 @@
   <view class="setting-row card level-setting">
     <view><view class="setting-title">界面操作音效</view><view class="setting-hint">打开后会按需缓存短提示音，总计约 112 KB</view></view>
     <switch checked="{{sfx}}" data-key="sfx" bindchange="changePreference" color="#e6b978" />
+  </view>
+  <view class="setting-row card level-setting">
+    <view><view class="setting-title">浅色主题</view><view class="setting-hint">关闭后使用深色星空主题</view></view>
+    <switch checked="{{theme === 'light'}}" bindchange="changeTheme" color="#e6b978" />
   </view>
   <view class="setting-row card level-setting">
     <view><view class="setting-title">复习时加入拼写题</view><view class="setting-hint">熟悉的复习词会穿插拼写回忆，新词组暂不受影响</view></view>

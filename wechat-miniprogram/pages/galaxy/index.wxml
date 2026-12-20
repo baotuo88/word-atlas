@@ -1,4 +1,4 @@
-<view class="galaxy-page">
+<view class="galaxy-page {{themeClass}}">
   <view class="galaxy-heading">
     <view class="galaxy-kicker">YOUR WORD UNIVERSE</view>
     <view class="galaxy-title">词汇星图</view>

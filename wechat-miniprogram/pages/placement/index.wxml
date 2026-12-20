@@ -1,4 +1,4 @@
-<view class="page-wrap placement-page">
+<view class="page-wrap placement-page {{themeClass}}">
   <view class="page-kicker">WORD LEVEL CHECK</view>
   <view class="page-title">词汇量定级</view>
   <view class="page-subtitle">根据熟悉程度回答 18 个单词，估算学习起点。</view>
