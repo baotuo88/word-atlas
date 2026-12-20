@@ -84,3 +84,11 @@ test("preserves the splash switch through web-compatible backup and restore", ()
   delete backup.settings.splash;
   assert.equal(fromWebBackup(backup).settings.splash, true);
 });
+
+test("keeps private vocabulary identity in a private backup", () => {
+  const backup = makeWebBackup(miniProgress, { dataset: "private", privateCatalog: { id: "private", name: "我的词库", words: [{ id: "alpha" }] } });
+  assert.equal(backup.progress.datasetId, "word-atlas-private");
+  assert.equal(backup.settings.dataset, "private");
+  assert.equal(fromWebBackup(backup).settings.dataset, "private");
+  assert.equal(fromWebBackup(backup).privateCatalog.name, "我的词库");
+});

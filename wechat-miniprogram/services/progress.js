@@ -16,13 +16,26 @@ const {
 const STORAGE_KEY = "word-atlas:wechat:progress:v2";
 const LEGACY_STORAGE_KEY = "word-atlas:wechat:progress:v1";
 
+function datasetName() {
+  try { return wx.getStorageSync("baotuo:settings")?.dataset === "private" ? "private" : "open"; } catch (_) { return "open"; }
+}
+
+function progressStorageKey(dataset = datasetName()) { return `${STORAGE_KEY}:${dataset}`; }
+
 function loadProgress() {
   try {
-    const current = wx.getStorageSync(STORAGE_KEY);
+    const selected = datasetName();
+    const current = wx.getStorageSync(progressStorageKey(selected));
     if (current) return sanitizeProgress(current);
-    const legacy = wx.getStorageSync(LEGACY_STORAGE_KEY);
+    const oldOpen = selected === "open" ? wx.getStorageSync(STORAGE_KEY) : null;
+    if (oldOpen) {
+      const migratedCurrent = sanitizeProgress(oldOpen);
+      saveProgress(migratedCurrent);
+      return migratedCurrent;
+    }
+    const legacy = selected === "open" ? wx.getStorageSync(LEGACY_STORAGE_KEY) : null;
     const migrated = sanitizeProgress(legacy);
-    if (legacy) saveProgress(migrated);
+    if (legacy && datasetName() === "open") saveProgress(migrated);
     return migrated;
   } catch (error) {
     console.warn("读取学习进度失败", error);
@@ -32,7 +45,7 @@ function loadProgress() {
 
 function saveProgress(progress) {
   try {
-    wx.setStorageSync(STORAGE_KEY, progress);
+    wx.setStorageSync(progressStorageKey(), progress);
   } catch (error) {
     console.warn("保存学习进度失败", error);
     wx.showToast({ title: "进度保存失败", icon: "none" });
@@ -99,6 +112,11 @@ function clearProgress() {
   return empty;
 }
 
+function switchDataset(dataset) {
+  const selected = dataset === "private" ? "private" : "open";
+  return selected === datasetName() ? loadProgress() : emptyProgress();
+}
+
 module.exports = {
   clearProgress,
   favoriteWord,
@@ -109,6 +127,7 @@ module.exports = {
   saveActiveSession,
   recordAnswer,
   saveProgress,
+  switchDataset,
   todayKey,
   updateDailyGoal,
   updateRetention,

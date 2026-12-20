@@ -137,6 +137,17 @@
   <view class="privacy-note"><text class="privacy-icon">◈</text><text>学习记录仅保存在当前设备。卸载小程序或清除数据后，记录可能无法找回。</text></view>
   <view class="license-note">词库与演示图片来源于 Word Atlas contributors，遵循 CC BY 4.0。</view>
   <view class="section-title">数据管理</view>
+  <view class="private-vocab-card card">
+    <view class="setting-title">私人词库</view>
+    <view class="setting-hint">复制 JSON 词库后导入。支持数组，或包含 words 数组的对象。当前 {{privateWordCount}} 个词条{{privateLabel}}。</view>
+    <view class="private-vocab-actions">
+      <button wx:if="{{dataset !== 'private' && privateWordCount}}" bindtap="usePrivateVocabulary">切换到私人词库</button>
+      <button wx:if="{{dataset === 'private'}}" bindtap="useOpenVocabulary">切换开放词库</button>
+      <button bindtap="importPrivateVocabulary">从剪贴板导入 JSON</button>
+      <button wx:if="{{privateWordCount}}" class="private-danger" bindtap="removePrivateVocabulary">删除私人词库</button>
+    </view>
+    <view class="private-vocab-example">示例：[{"word":"serendipity","meaning":"意外收获","example":"A happy accident."}]</view>
+  </view>
   <view class="offline-card card">
     <view class="setting-title">完整词库离线包</view>
     <view class="setting-hint">下载后可离线查阅 7,298 个词条及例句。图片、例句录音和单词发音可在下方按等级单独下载。</view>

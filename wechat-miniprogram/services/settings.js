@@ -1,6 +1,6 @@
 const STORAGE_KEY = "baotuo:settings";
 
-const DEFAULTS = { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false };
+const DEFAULTS = { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", dataset: "open", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false };
 const AMBIENCE_IDS = ["off", "stars", "rain", "sea", "forest", "fire", "voyage", "cafe"];
 
 function loadSettings() {
@@ -14,6 +14,7 @@ function loadSettings() {
     sfx: typeof saved.sfx === "boolean" ? saved.sfx : DEFAULTS.sfx,
     splash: typeof saved.splash === "boolean" ? saved.splash : DEFAULTS.splash,
     spell: typeof saved.spell === "boolean" ? saved.spell : DEFAULTS.spell,
+    dataset: saved.dataset === "private" ? "private" : DEFAULTS.dataset,
     theme: saved.theme === "light" ? "light" : DEFAULTS.theme,
     ambience: AMBIENCE_IDS.includes(saved.ambience) ? saved.ambience : DEFAULTS.ambience,
     ambienceVolume: Number.isFinite(saved.ambienceVolume) ? Math.max(0, Math.min(1, saved.ambienceVolume)) : DEFAULTS.ambienceVolume,
@@ -29,6 +30,7 @@ function updateSettings(patch) {
   settings.sfx = Boolean(settings.sfx);
   settings.splash = Boolean(settings.splash);
   settings.spell = Boolean(settings.spell);
+  settings.dataset = settings.dataset === "private" ? "private" : "open";
   settings.theme = settings.theme === "light" ? "light" : "dark";
   if (!AMBIENCE_IDS.includes(settings.ambience)) settings.ambience = DEFAULTS.ambience;
   settings.ambienceVolume = Number.isFinite(settings.ambienceVolume) ? Math.max(0, Math.min(1, settings.ambienceVolume)) : DEFAULTS.ambienceVolume;

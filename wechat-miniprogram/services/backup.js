@@ -14,6 +14,7 @@ function miniLevel(value) {
 }
 
 function makeWebBackup(progress, settings, exportedAt = new Date().toISOString()) {
+  const dataset = settings.dataset === "private" ? "private" : "open";
   const cards = {};
   for (const [id, card] of Object.entries(progress.cards || {})) {
     cards[id] = {
@@ -40,7 +41,7 @@ function makeWebBackup(progress, settings, exportedAt = new Date().toISOString()
     exported: exportedAt,
     progress: {
       version: 2,
-      datasetId: "word-atlas-open",
+      datasetId: `word-atlas-${dataset}`,
       cards,
       bookmarks: [...(progress.favoriteIds || [])],
       known: [...(progress.knownIds || [])],
@@ -60,11 +61,12 @@ function makeWebBackup(progress, settings, exportedAt = new Date().toISOString()
       spell: Boolean(settings.spell),
       startLevel: miniLevel(progress.startLevel),
       onboarded: settings.onboarded !== false,
-      dataset: "open",
+      dataset,
       ambience: settings.ambience || "off",
       ambienceVolume: Number.isFinite(settings.ambienceVolume) ? settings.ambienceVolume : 0.45,
       splash: settings.splash !== false,
     },
+    privateCatalog: settings.dataset === "private" && settings.privateCatalog ? settings.privateCatalog : undefined,
   };
 }
 
@@ -73,7 +75,7 @@ function fromWebBackup(backup) {
   if (backup?.app !== "word-atlas" || backup.version !== 2 || !object(source) || source.version !== 2) {
     throw new Error("备份格式或版本不受支持");
   }
-  if (source.datasetId !== "word-atlas-open") throw new Error("该备份使用了其他词库");
+  if (!/^word-atlas-(open|private)$/.test(source.datasetId)) throw new Error("该备份使用了其他词库");
 
   const sourceCards = object(source.cards) ? source.cards : {};
   const cards = {};
@@ -137,12 +139,14 @@ function fromWebBackup(backup) {
       sfx: settings.sfx !== false,
       splash: settings.splash !== false,
       spell: Boolean(settings.spell),
+      dataset: source.datasetId === "word-atlas-private" ? "private" : "open",
       theme: settings.theme === "light" ? "light" : "dark",
       ambience: settings.ambience || "off",
       ambienceVolume: Number.isFinite(settings.ambienceVolume) ? settings.ambienceVolume : 0.45,
       dailyNew: Number.isFinite(settings.dailyNew) ? settings.dailyNew : 10,
       onboarded: true,
     },
+    privateCatalog: object(backup.privateCatalog) && Array.isArray(backup.privateCatalog.words) ? backup.privateCatalog : null,
   };
 }
 

@@ -1,9 +1,45 @@
 const { ATLAS_BASE_URL } = require("../config");
 const seedWords = require("../seed");
 const { getDueIds } = require("../core/progress");
+let loadPrivateCatalog = () => null;
+let loadSettings = () => ({ dataset: "open" });
+try { ({ loadPrivateCatalog } = require("./private-atlas")); } catch (_) { /* isolated tests can use the demo catalog */ }
+try { ({ loadSettings } = require("./settings")); } catch (_) { /* isolated tests can use the open catalog */ }
 
 let indexPromise;
 const chunkPromises = new Map();
+
+function privateCatalog() {
+  try { return loadSettings().dataset === "private" ? loadPrivateCatalog() : null; } catch (_) { return null; }
+}
+
+function privateEntry(word) {
+  return {
+    id: word.id,
+    word: word.word,
+    meaning: word.meaning,
+    ipa: word.ipa || "",
+    cefr: word.cefr || "B1",
+    topic: word.topic || "私人词库",
+    image: word.image || "",
+    audioUk: word.audioUk || "",
+    audioUs: word.audioUs || "",
+    audioExample: word.audioExample || "",
+    audioExample2: word.audioExample2 || "",
+    example: word.example || "",
+    exampleZh: word.exampleZh || "",
+    example2: word.example2 || "",
+    example2Zh: word.example2Zh || "",
+    senses: word.senses || [],
+    families: word.families || [],
+    synonyms: word.synonyms || [],
+    antonyms: word.antonyms || [],
+    familyText: (word.families || []).join(" · "),
+    synonymText: (word.synonyms || []).join(" · "),
+    antonymText: (word.antonyms || []).join(" · "),
+    tip: word.tip || "",
+  };
+}
 
 function cachePath(name) {
   const base = typeof wx !== "undefined" && wx.env && wx.env.USER_DATA_PATH;
@@ -175,6 +211,16 @@ function mapIndexRow(row, index, order) {
 }
 
 async function loadVocabulary() {
+  const custom = privateCatalog();
+  if (custom?.words?.length) {
+    return {
+      source: "private",
+      name: custom.name,
+      topics: [...new Set(custom.words.map((word) => word.topic).filter(Boolean))].map((topic) => [topic, topic]),
+      cefr: ["A1", "A2", "B1", "B2", "C1", "C2"].filter((level) => custom.words.some((word) => word.cefr === level)),
+      words: custom.words.map((word, order) => ({ ...word, order })),
+    };
+  }
   if (!ATLAS_BASE_URL) {
     return { source: "sample", words: seedWords, topics: [], cefr: ["A1", "A2", "B1", "B2", "C1", "C2"] };
   }
@@ -201,6 +247,11 @@ async function loadVocabulary() {
 async function loadWordEntries(ids) {
   const requested = [...new Set((ids || []).filter((id) => typeof id === "string"))];
   if (!requested.length) return [];
+  const custom = privateCatalog();
+  if (custom?.words?.length) {
+    const byId = new Map(custom.words.map((word) => [word.id, word]));
+    return requested.map((id) => byId.get(id)).filter(Boolean).map(privateEntry);
+  }
   const loadDemoEntries = () => {
     const byId = new Map(seedWords.map((word) => [word.id, word]));
     return requested.map((id) => byId.get(id)).filter(Boolean)
@@ -260,15 +311,15 @@ async function loadWordEntry(id) {
   return (await loadWordEntries([id]))[0] || null;
 }
 
-function localStudySet(progress, limit, mode, targetId) {
+function localStudySet(progress, limit, mode, targetId, catalogWords = seedWords, source = "sample") {
   const seenIds = new Set([...progress.seenIds, ...(progress.knownIds || [])]);
   const incorrectIds = new Set(progress.incorrectIds);
   const dueIds = mode === "due" ? new Set(getDueIds(progress)) : null;
   let pool = targetId
-    ? seedWords.filter((word) => word.id === targetId)
+    ? catalogWords.filter((word) => word.id === targetId)
     : mode === "review" || mode === "due"
-    ? seedWords.filter((word) => (mode === "due" ? dueIds.has(word.id) : incorrectIds.has(word.id)))
-    : seedWords;
+    ? catalogWords.filter((word) => (mode === "due" ? dueIds.has(word.id) : incorrectIds.has(word.id)))
+    : catalogWords;
   if (!targetId && mode !== "review" && mode !== "due" && progress.startLevel && progress.startLevel !== "all") {
     const atLevel = pool.filter((word) => word.cefr === progress.startLevel);
     if (atLevel.length) pool = atLevel;
@@ -276,13 +327,15 @@ function localStudySet(progress, limit, mode, targetId) {
   const unseen = pool.filter((word) => !seenIds.has(word.id));
   const selected = mode === "review" || mode === "due" ? pool : (unseen.length ? unseen : pool);
   return {
-    source: "sample",
+    source,
     words: selected.slice(0, limit),
-    choices: seedWords.map((word) => ({ id: word.id, word: word.word, meaning: word.meaning })),
+    choices: catalogWords.map((word) => ({ id: word.id, word: word.word, meaning: word.meaning })),
   };
 }
 
 async function loadStudySet(progress, limit, mode, targetId) {
+  const custom = privateCatalog();
+  if (custom?.words?.length) return localStudySet(progress, limit, mode, targetId, custom.words, "private");
   if (!ATLAS_BASE_URL) return localStudySet(progress, limit, mode, targetId);
   try {
     const index = await loadIndex();

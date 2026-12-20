@@ -260,3 +260,36 @@ test("failed remote word requests still open matching offline demo entries", asy
     else globalThis.wx = previousWx;
   }
 });
+
+test("loads a pasted private catalog and uses it for study choices", async () => {
+  const previousWx = globalThis.wx;
+  globalThis.wx = {
+    getStorageSync(key) {
+      if (key === "baotuo:settings") return { dataset: "private" };
+      if (key === "baotuo:private-vocabulary-v1") return { name: "我的词表", words: [{ word: "orbit", meaning: "轨道", example: "The satellite entered orbit.", cefr: "B2" }] };
+      return null;
+    },
+  };
+  const privateService = loadCommonJs(path.join(here, "private-atlas.js"), () => { throw new Error("Unexpected import"); });
+  const privateAtlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
+    if (id === "../config") return { ATLAS_BASE_URL: "" };
+    if (id === "../seed") return seed;
+    if (id === "../core/progress") return core;
+    if (id === "./private-atlas") return privateService;
+    if (id === "./settings") return { loadSettings: () => ({ dataset: "private" }) };
+    throw new Error(`Unexpected import ${id}`);
+  });
+  try {
+    const catalog = await privateAtlas.loadVocabulary();
+    assert.equal(catalog.source, "private");
+    assert.equal(catalog.words[0].word, "orbit");
+    const entry = await privateAtlas.loadWordEntry("orbit");
+    assert.equal(entry.example, "The satellite entered orbit.");
+    const study = await privateAtlas.loadStudySet(core.emptyProgress(), 1, "new");
+    assert.deepEqual(study.words.map((word) => word.id), ["orbit"]);
+    assert.equal(study.choices[0].meaning, "轨道");
+  } finally {
+    if (previousWx === undefined) delete globalThis.wx;
+    else globalThis.wx = previousWx;
+  }
+});

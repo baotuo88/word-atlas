@@ -1,5 +1,5 @@
 const { getCurrentStreak, getSpeakingStats, getTodayAnswers, getActivityCalendar, getReviewForecast, todayKey } = require("../../core/progress");
-const { clearProgress, loadProgress, saveProgress, updateDailyGoal, updateStudyLevel, updateRetention } = require("../../services/progress");
+const { clearProgress, loadProgress, saveProgress, switchDataset, updateDailyGoal, updateStudyLevel, updateRetention } = require("../../services/progress");
 const { sanitizeProgress } = require("../../core/progress");
 const { buildAnkiCsv } = require("../../core/anki");
 const { loadVocabulary, loadWordEntries } = require("../../services/atlas");
@@ -10,6 +10,7 @@ const { setAmbience, setVolume } = require("../../services/ambience");
 const { playCue, primeCues } = require("../../services/sfx");
 const { makeWebBackup, readBackup } = require("../../services/backup");
 const { applyTheme } = require("../../services/theme");
+const { clearPrivateCatalog, loadPrivateCatalog, savePrivateCatalog } = require("../../services/private-atlas");
 const OFFLINE_ATLAS_KEY = "baotuo:offline-atlas-complete";
 const AMBIENCE_OPTIONS = [
   { id: "off", label: "安静", icon: "◌" }, { id: "stars", label: "星空音乐", icon: "✦" },
@@ -77,6 +78,10 @@ Page({
     autoplay: true,
     sfx: true,
     splash: true,
+    dataset: "open",
+    privateCatalogName: "",
+    privateWordCount: 0,
+    privateLabel: "",
     audioPacks: [],
     audioPackIndex: 0,
     audioDownloading: false,
@@ -140,6 +145,12 @@ Page({
       studyLevelIndex: Math.max(0, STUDY_LEVELS.findIndex((item) => item.value === progress.startLevel)),
       offlineCachedWords: Number(wx.getStorageSync(OFFLINE_ATLAS_KEY) || 0),
       ...settings,
+      privateCatalogName: loadPrivateCatalog()?.name || "",
+      privateWordCount: loadPrivateCatalog()?.words?.length || 0,
+      privateLabel: (() => {
+        const catalog = loadPrivateCatalog();
+        return catalog ? ` · ${catalog.name}` : "";
+      })(),
       themeClass: applyTheme(settings.theme),
       dailyNewIndex: Math.max(0, DAILY_NEW_VALUES.indexOf(settings.dailyNew)),
       ambienceVolumePercent: Math.round(settings.ambienceVolume * 100),
@@ -161,6 +172,68 @@ Page({
     this.setData({ [key]: settings[key] });
     if (key !== "sfx" || settings.sfx) playCue("tap");
     if (key === "sfx" && settings.sfx) primeCues();
+  },
+
+  importPrivateVocabulary() {
+    wx.getClipboardData({
+      success: ({ data }) => {
+        let input;
+        try { input = JSON.parse(data); } catch (_) {
+          wx.showToast({ title: "请先复制有效的词库 JSON", icon: "none" });
+          return;
+        }
+        let catalog;
+        try { catalog = savePrivateCatalog(input); } catch (error) {
+          wx.showToast({ title: error.message || "词库格式不正确", icon: "none" });
+          return;
+        }
+        updateSettings({ dataset: "private" });
+        const progress = switchDataset("private");
+        getApp().globalData.progress = progress;
+        this.refresh();
+        wx.showToast({ title: `已导入 ${catalog.words.length} 个私人词条`, icon: "success" });
+      },
+      fail: () => wx.showToast({ title: "读取剪贴板失败", icon: "none" }),
+    });
+  },
+
+  useOpenVocabulary() {
+    updateSettings({ dataset: "open" });
+    const progress = switchDataset("open");
+    getApp().globalData.progress = progress;
+    this.refresh();
+    wx.showToast({ title: "已切换开放词库", icon: "success" });
+  },
+
+  usePrivateVocabulary() {
+    if (!loadPrivateCatalog()) {
+      wx.showToast({ title: "请先导入私人词库", icon: "none" });
+      return;
+    }
+    updateSettings({ dataset: "private" });
+    const progress = switchDataset("private");
+    getApp().globalData.progress = progress;
+    this.refresh();
+    wx.showToast({ title: "已切换私人词库", icon: "success" });
+  },
+
+  removePrivateVocabulary() {
+    wx.showModal({
+      title: "删除私人词库？",
+      content: "私人词库和它对应的本机学习进度会从设备移除。开放词库进度不会受影响。",
+      confirmText: "删除",
+      confirmColor: "#c96d60",
+      success: (result) => {
+        if (!result.confirm) return;
+        clearPrivateCatalog();
+        updateSettings({ dataset: "open" });
+        const progress = switchDataset("open");
+        getApp().globalData.progress = progress;
+        this.refresh();
+        try { wx.removeStorageSync("word-atlas:wechat:progress:v2:private"); } catch (_) { /* optional */ }
+        wx.showToast({ title: "私人词库已删除", icon: "success" });
+      },
+    });
   },
 
   changeTheme(event) {
@@ -353,7 +426,8 @@ Page({
   },
 
   copyBackup() {
-    const backup = makeWebBackup(this.progress, loadSettings());
+    const settings = loadSettings();
+    const backup = makeWebBackup(this.progress, { ...settings, privateCatalog: settings.dataset === "private" ? loadPrivateCatalog() : null });
     wx.setClipboardData({
       data: JSON.stringify(backup),
       success: () => wx.showToast({ title: "备份已复制到剪贴板", icon: "success" }),
@@ -380,6 +454,16 @@ Page({
           confirmText: "恢复备份",
           success: (result) => {
             if (!result.confirm) return;
+            if (imported.settings?.dataset === "private") {
+              if (!imported.privateCatalog) {
+                wx.showToast({ title: "备份缺少私人词库内容，无法恢复", icon: "none" });
+                return;
+              }
+              try { savePrivateCatalog(imported.privateCatalog); } catch (error) {
+                wx.showToast({ title: error.message || "私人词库恢复失败", icon: "none" });
+                return;
+              }
+            }
             const restored = sanitizeProgress(imported.progress);
             saveProgress(restored);
             if (imported.settings) updateSettings(imported.settings);

@@ -19,9 +19,9 @@ function createSettings(storage = {}) {
 
 test("loads defaults and persists valid accent and autoplay choices", () => {
   const { loadSettings, updateSettings, storage } = createSettings();
-  assert.deepEqual(loadSettings(), { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false });
+  assert.deepEqual(loadSettings(), { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", dataset: "open", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false });
   assert.deepEqual(updateSettings({ accent: "us", autoplay: false }), {
-    accent: "us", autoplay: false, sfx: true, splash: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false,
+    accent: "us", autoplay: false, sfx: true, splash: true, spell: true, theme: "dark", dataset: "open", ambience: "off", ambienceVolume: 0.45, dailyNew: 10, onboarded: false,
   });
   assert.equal(storage["baotuo:settings"].accent, "us");
 });
@@ -30,7 +30,7 @@ test("sanitizes invalid stored preference values", () => {
   const { loadSettings } = createSettings({
     "baotuo:settings": { accent: "xx", autoplay: 1, sfx: "yes", theme: "neon", ambience: "alien", ambienceVolume: 5 },
   });
-  assert.deepEqual(loadSettings(), { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", ambience: "off", ambienceVolume: 1, dailyNew: 10, onboarded: true });
+  assert.deepEqual(loadSettings(), { accent: "uk", autoplay: true, sfx: true, splash: true, spell: true, theme: "dark", dataset: "open", ambience: "off", ambienceVolume: 1, dailyNew: 10, onboarded: true });
 });
 
 test("bounds the daily new-word target and persists custom values", () => {
