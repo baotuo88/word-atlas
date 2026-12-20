@@ -31,6 +31,7 @@ test("onboarding keeps the answer goal separate from the daily new-word target",
     },
     "../../services/theme": { applyTheme: () => "theme-dark" },
     "../../services/splash": {},
+    "../../services/splash-particles": { createSplashParticleField: () => null },
     "../../services/splash-audio": {},
   };
   const source = fs.readFileSync(path.join(pageDir, "index.js"), "utf8");
@@ -65,6 +66,7 @@ test("home galaxy card opens the interactive galaxy page", () => {
     "../../services/settings": { loadSettings() { return { onboarded: true, dailyNew: 10, splash: false }; } },
     "../../services/theme": { applyTheme() { return "theme-dark"; } },
     "../../services/splash": { shouldShowSplash() { return false; } },
+    "../../services/splash-particles": { createSplashParticleField: () => null },
     "../../services/splash-audio": { stopSplashAudio() {} },
   };
   new Function("Page", "require", "getApp", "wx", source)(

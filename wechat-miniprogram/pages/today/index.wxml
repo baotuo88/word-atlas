@@ -3,6 +3,7 @@
     <view class="splash-door splash-door-left"></view>
     <view class="splash-door splash-door-right"></view>
     <view class="splash-light"></view>
+    <canvas type="2d" id="splash-canvas" class="splash-canvas" aria-hidden="true"></canvas>
     <view class="splash-particles" aria-hidden="true">
       <view wx:for="{{splashParticles}}" wx:key="id" class="splash-particle" style="{{item.style}}"></view>
     </view>

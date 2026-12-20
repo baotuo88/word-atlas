@@ -33,6 +33,7 @@ function setup({ onboarded = false, enabled = true, deepLink = false } = {}) {
       shouldShowSplash: (skip) => enabled && !skip && !seen,
       markSplashSeen() { seen = true; },
     },
+    "../../services/splash-particles": { createSplashParticleField: () => null },
     "../../services/splash-audio": {
       playSplashAudio() { sounds += 1; }, stopSplashAudio() { stops += 1; },
     },

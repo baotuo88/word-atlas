@@ -8,6 +8,7 @@ const { loadSettings, updateSettings } = require("../../services/settings");
 const { applyTheme } = require("../../services/theme");
 const { markSplashSeen, shouldShowSplash } = require("../../services/splash");
 const { playSplashAudio, stopSplashAudio } = require("../../services/splash-audio");
+const { createSplashParticleField } = require("../../services/splash-particles");
 
 const SPLASH_PARTICLES = Array.from({ length: 48 }, (_, index) => {
   const angle = index * 2.399963;
@@ -105,6 +106,9 @@ Page({
       onboardingLevel: progress.startLevel === "all" ? "A2" : progress.startLevel,
       onboardingDailyNew: settings.dailyNew,
       week,
+    }, () => {
+      if (showSplash) this.setupSplashParticles();
+      else this.destroySplashParticles();
     });
     if (showSplash) {
       this.setSplashTabBar(true);
@@ -136,6 +140,27 @@ Page({
     if (typeof update === "function") update.call(wx, { animation: false, fail() {} });
   },
 
+  setupSplashParticles() {
+    if (this.splashParticlesField || !this.data.showSplash || typeof wx.createSelectorQuery !== "function") return;
+    wx.createSelectorQuery().in(this).select("#splash-canvas").fields({ node: true, size: true }).exec((result) => {
+      if (!this.data.showSplash || this.splashParticlesField) return;
+      const canvas = result?.[0]?.node;
+      if (!canvas) return;
+      const width = result[0].width;
+      const height = result[0].height;
+      const dpr = wx.getSystemInfoSync?.().pixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.getContext("2d")?.scale(dpr, dpr);
+      this.splashParticlesField = createSplashParticleField(canvas, { width, height, count: 360 });
+    });
+  },
+
+  destroySplashParticles() {
+    this.splashParticlesField?.destroy();
+    this.splashParticlesField = null;
+  },
+
   openSplash() { this.enterSplash(true); },
   skipSplash() { this.enterSplash(false); },
   preventSplashScroll() {},
@@ -145,6 +170,7 @@ Page({
     clearTimeout(this.splashTimer);
     this.splashTimer = null;
     markSplashSeen();
+    this.splashParticlesField?.open();
     if (sound) playSplashAudio();
     if (!sound) {
       this.finishSplash();
@@ -158,6 +184,7 @@ Page({
   },
 
   finishSplash() {
+    this.destroySplashParticles();
     this.setData({ showSplash: false, showOnboarding: !loadSettings().onboarded });
     this.setSplashTabBar(false);
   },
@@ -166,6 +193,7 @@ Page({
     clearTimeout(this.splashTimer);
     this.splashTimer = null;
     stopSplashAudio();
+    this.destroySplashParticles();
     if (this.data.showSplash) {
       this.setSplashTabBar(false);
       this.setData({ showSplash: false, showOnboarding: false });
