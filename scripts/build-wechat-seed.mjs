@@ -26,7 +26,7 @@ for (const level of levels) {
   }
 }
 
-const out = path.join(root, "wechat-miniprogram/data/seed.js");
+const out = path.join(root, "wechat-miniprogram/seed.js");
 const imageDir = path.join(root, "wechat-miniprogram/images/demo");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.mkdirSync(imageDir, { recursive: true });

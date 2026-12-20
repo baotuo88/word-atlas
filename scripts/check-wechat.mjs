@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mini = path.join(root, "wechat-miniprogram");
 const app = JSON.parse(fs.readFileSync(path.join(mini, "app.json"), "utf8"));
 const project = JSON.parse(fs.readFileSync(path.join(root, "project.config.json"), "utf8"));
-const seedPath = path.join(mini, "data/seed.js");
+const seedPath = path.join(mini, "seed.js");
 const seedText = fs.readFileSync(seedPath, "utf8");
 const seedModule = { exports: null };
 new Function("module", seedText)(seedModule);

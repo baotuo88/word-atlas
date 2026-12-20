@@ -1,4 +1,4 @@
-const words = require("../../data/seed");
+const words = require("../../seed");
 const { editDistance, typingStats } = require("../../core/typing");
 const { acceptsSentence, acceptsSpelling } = require("../../core/spelling");
 const { loadProgress, recordSpeaking, recordTyping } = require("../../services/progress");

@@ -22,7 +22,7 @@ test("onboarding keeps the answer goal separate from the daily new-word target",
       updateStudyLevel: (value) => value,
     },
     "../../services/atlas": { loadVocabulary: async () => ({ words: [] }) },
-    "../../data/seed": [],
+    "../../seed": [],
     "../../services/sfx": { playCue() {} },
     "../../services/media": { resolveMediaSource: (value) => value },
     "../../services/settings": {

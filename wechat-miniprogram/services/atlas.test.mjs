@@ -12,7 +12,7 @@ function loadCommonJs(filePath, miniRequire = () => { throw new Error("Unexpecte
   return module.exports;
 }
 
-const seed = loadCommonJs(path.join(here, "../data/seed.js"));
+const seed = loadCommonJs(path.join(here, "../seed.js"));
 const vendor = loadCommonJs(path.join(here, "../core/vendor/ts-fsrs.js"));
 const srs = loadCommonJs(path.join(here, "../core/srs.js"), (id) => {
   if (id === "./vendor/ts-fsrs") return vendor;
@@ -24,7 +24,7 @@ const core = loadCommonJs(path.join(here, "../core/progress.js"), (id) => {
 });
 const atlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
   if (id === "../config") return { ATLAS_BASE_URL: "" };
-  if (id === "../data/seed") return seed;
+  if (id === "../seed") return seed;
   if (id === "../core/progress") return core;
   throw new Error(`Unexpected import ${id}`);
 });
@@ -89,7 +89,7 @@ test("lists offline pronunciation files by CEFR and selected accent", async () =
   };
   const remoteAtlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
     if (id === "../config") return { ATLAS_BASE_URL: "https://atlas.example/words" };
-    if (id === "../data/seed") return seed;
+    if (id === "../seed") return seed;
     if (id === "../core/progress") return core;
     throw new Error(`Unexpected module ${id}`);
   });
@@ -134,7 +134,7 @@ test("remote atlas loads the full-catalog index and lazily loads a word chunk", 
   };
   const remoteAtlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
     if (id === "../config") return { ATLAS_BASE_URL: "https://atlas.example/words" };
-    if (id === "../data/seed") return seed;
+    if (id === "../seed") return seed;
     if (id === "../core/progress") return core;
     throw new Error(`Unexpected module ${id}`);
   });
@@ -185,7 +185,7 @@ test("downloads every entry chunk for offline dictionary use", async () => {
   };
   const remoteAtlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
     if (id === "../config") return { ATLAS_BASE_URL: "https://atlas.example/words" };
-    if (id === "../data/seed") return seed;
+    if (id === "../seed") return seed;
     if (id === "../core/progress") return core;
     throw new Error(`Unexpected module ${id}`);
   });
@@ -221,7 +221,7 @@ test("loads cached index and chunks after the network becomes unavailable", asyn
   };
   const makeAtlas = () => loadCommonJs(path.join(here, "atlas.js"), (id) => {
     if (id === "../config") return { ATLAS_BASE_URL: "https://atlas.example/words" };
-    if (id === "../data/seed") return seed;
+    if (id === "../seed") return seed;
     if (id === "../core/progress") return core;
     throw new Error(`Unexpected module ${id}`);
   });
@@ -244,7 +244,7 @@ test("failed remote word requests still open matching offline demo entries", asy
   console.warn = () => {};
   const remoteAtlas = loadCommonJs(path.join(here, "atlas.js"), (id) => {
     if (id === "../config") return { ATLAS_BASE_URL: "https://atlas.example/words" };
-    if (id === "../data/seed") return seed;
+    if (id === "../seed") return seed;
     if (id === "../core/progress") return core;
     throw new Error(`Unexpected module ${id}`);
   });

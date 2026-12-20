@@ -1,7 +1,7 @@
 const { getCurrentStreak, getDueIds, getTodayAnswers, getTodayNewWords } = require("../../core/progress");
 const { loadProgress, updateStudyLevel } = require("../../services/progress");
 const { loadVocabulary } = require("../../services/atlas");
-const words = require("../../data/seed");
+const words = require("../../seed");
 const { playCue } = require("../../services/sfx");
 const { resolveMediaSource } = require("../../services/media");
 const { loadSettings, updateSettings } = require("../../services/settings");

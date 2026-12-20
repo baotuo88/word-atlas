@@ -1,5 +1,5 @@
 const { ATLAS_BASE_URL } = require("../config");
-const seedWords = require("../data/seed");
+const seedWords = require("../seed");
 const { getDueIds } = require("../core/progress");
 
 let indexPromise;

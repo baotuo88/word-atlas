@@ -44,7 +44,7 @@ function createAtlas({ index, files = {}, offline = false }) {
   };
   const atlas = loadModule("services/atlas.js", {
     "../config": { ATLAS_BASE_URL: "https://atlas.example/words" },
-    "../data/seed": seed,
+    "../seed": seed,
     "../core/progress": { getDueIds: () => [] },
   }, wx);
   return { ...atlas, requests };
