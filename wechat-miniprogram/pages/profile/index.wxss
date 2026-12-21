@@ -72,6 +72,12 @@
 .retention-control { display: flex; gap: 8rpx; }
 .retention-control text { padding: 10rpx 14rpx; border-radius: 999rpx; color: #9ba8b8; background: rgba(255,255,255,.05); font-size: 22rpx; }
 .retention-control .retention-active { color: #171b20; background: #e9bd7f; }
+.daily-new-setting { width: 100%; }
+.daily-new-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8rpx; margin-top: 14rpx; }
+.daily-new-preset { min-width: 42rpx; padding: 10rpx 14rpx; border-radius: 999rpx; background: rgba(255,255,255,.05); color: #9ba8b8; font-size: 22rpx; text-align: center; }
+.daily-new-preset.retention-active { color: #171b20; background: #e9bd7f; }
+.daily-new-custom { display: flex; align-items: center; gap: 8rpx; margin-left: auto; color: #9ba8b8; font-size: 19rpx; }
+.daily-new-custom input { box-sizing: border-box; width: 92rpx; height: 52rpx; padding: 0 10rpx; border: 1rpx solid rgba(230,185,120,.22); border-radius: 12rpx; background: rgba(0,0,0,.12); color: #f1efe9; font-size: 22rpx; text-align: center; }
 .offline-card { margin-bottom: 20rpx; padding: 28rpx; }
 .offline-download-row { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; margin-top: 20rpx; color: #9ba8b8; font-size: 23rpx; }
 .offline-download-row button { flex: 0 0 auto; margin: 0; padding: 0 22rpx; color: #1b1d21; background: #e9bd7f; font-size: 22rpx; line-height: 2.5; }

@@ -119,8 +119,13 @@
     <view class="goal-control"><text data-change="-1" bindtap="changeGoal">−</text><text class="goal-value">{{dailyGoal}}</text><text data-change="1" bindtap="changeGoal">+</text></view>
   </view>
   <view class="setting-row card level-setting">
-    <view><view class="setting-title">每日新词目标</view><view class="setting-hint">新词学习每次最多安排 {{dailyNew}} 个，不影响复习题</view></view>
-    <picker range="{{dailyNewValues}}" value="{{dailyNewIndex}}" bindchange="changeDailyNew"><view class="level-picker">{{dailyNew}} 个 ⌄</view></picker>
+    <view class="daily-new-setting">
+      <view><view class="setting-title">每日新词</view><view class="setting-hint">复习不设上限；新词每天最多 {{dailyNew}} 个，可自定义 1–100。</view></view>
+      <view class="daily-new-presets">
+        <text wx:for="{{dailyNewPresets}}" wx:key="*this" data-value="{{item}}" bindtap="changeDailyNew" class="daily-new-preset {{dailyNew === item ? 'retention-active' : ''}}">{{item}}</text>
+        <view class="daily-new-custom"><text>自定义</text><input type="number" min="1" max="100" maxlength="3" value="{{dailyNewInput}}" bindinput="inputDailyNew" bindblur="finishDailyNewInput" /></view>
+      </view>
+    </view>
   </view>
   <view class="setting-row card level-setting">
     <view><view class="setting-title">新词难度起点</view><view class="setting-hint">优先学习所选级别的词汇</view></view>
@@ -133,7 +138,7 @@
   <view class="setting-row card level-setting">
     <view><view class="setting-title">复习目标记忆率</view><view class="setting-hint">FSRS 会据此安排每个单词的复习时间</view></view>
     <view class="retention-control">
-      <text data-value="80" bindtap="changeRetention" class="{{retentionPercent === 80 ? 'retention-active' : ''}}">80%</text>
+      <text data-value="85" bindtap="changeRetention" class="{{retentionPercent === 85 ? 'retention-active' : ''}}">85%</text>
       <text data-value="90" bindtap="changeRetention" class="{{retentionPercent === 90 ? 'retention-active' : ''}}">90%</text>
       <text data-value="95" bindtap="changeRetention" class="{{retentionPercent === 95 ? 'retention-active' : ''}}">95%</text>
     </view>

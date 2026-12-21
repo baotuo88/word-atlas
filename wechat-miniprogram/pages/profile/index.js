@@ -27,7 +27,7 @@ const STUDY_LEVELS = [
   { value: "C1", label: "C1 高级" },
   { value: "C2", label: "C2 熟练" },
 ];
-const DAILY_NEW_VALUES = [1, 5, 10, 15, 20, 30, 50, 75, 100];
+const DAILY_NEW_PRESETS = [5, 10, 15, 20, 30, 50];
 
 function recentWeek(progress) {
   const today = new Date();
@@ -61,8 +61,8 @@ Page({
     masteredCount: 0,
     totalStudyMinutes: 0,
     dailyGoal: 10,
-    dailyNewValues: DAILY_NEW_VALUES,
-    dailyNewIndex: 2,
+    dailyNewPresets: DAILY_NEW_PRESETS,
+    dailyNewInput: "10",
     retentionPercent: 90,
     todayAnswers: 0,
     week: [],
@@ -119,6 +119,7 @@ Page({
       masteredCount: Object.values(progress.cards).filter((card) => card.state === 2 && card.stability >= 21).length,
       totalStudyMinutes: Math.round(Object.values(progress.days).reduce((total, day) => total + day.seconds, 0) / 60),
       dailyGoal: progress.dailyGoal,
+      dailyNewInput: String(settings.dailyNew),
       retentionPercent: Math.round(progress.retention * 100),
       todayAnswers: getTodayAnswers(progress),
       week: recentWeek(progress),
@@ -386,10 +387,26 @@ Page({
   },
 
   changeDailyNew(event) {
-    const dailyNew = DAILY_NEW_VALUES[Number(event.detail.value)] || 10;
-    const settings = updateSettings({ dailyNew });
-    this.setData({ dailyNew: settings.dailyNew, dailyNewIndex: DAILY_NEW_VALUES.indexOf(settings.dailyNew) });
+    const settings = updateSettings({ dailyNew: Number(event.currentTarget.dataset.value) });
+    this.setData({ dailyNew: settings.dailyNew, dailyNewInput: String(settings.dailyNew) });
     playCue("page");
+  },
+
+  inputDailyNew(event) {
+    const raw = event.detail.value;
+    this.setData({ dailyNewInput: raw });
+    if (raw === "") return;
+    const value = Number(raw);
+    if (!Number.isInteger(value) || value < 1 || value > 100) return;
+    const settings = updateSettings({ dailyNew: value });
+    this.setData({ dailyNew: settings.dailyNew });
+  },
+
+  finishDailyNewInput() {
+    const raw = String(this.data.dailyNewInput || "").trim();
+    const value = raw === "" ? this.data.dailyNew : Number(raw);
+    const settings = updateSettings({ dailyNew: Number.isFinite(value) ? value : this.data.dailyNew });
+    this.setData({ dailyNew: settings.dailyNew, dailyNewInput: String(settings.dailyNew) });
   },
 
   selectActivityDay(event) {

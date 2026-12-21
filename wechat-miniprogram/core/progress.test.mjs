@@ -135,6 +135,7 @@ test("migrates version one progress and bounds the daily goal", () => {
   assert.equal(setStudyLevel(migrated, "unknown").startLevel, "all");
   assert.equal(migrated.retention, 0.9);
   assert.equal(setRetention(migrated, 0.95).retention, 0.95);
+  assert.equal(setRetention(migrated, 0.85).retention, 0.85);
   assert.equal(setRetention(migrated, 0.2).retention, 0.7);
 });
 
