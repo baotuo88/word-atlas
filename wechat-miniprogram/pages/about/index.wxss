@@ -11,5 +11,6 @@
 .about-item>text { color: #d6b47e; font-family: Georgia,serif; }
 .about-item-title { display: block; margin-bottom: 4rpx; color: #e4e8ee; font-size: 20rpx; font-weight: 650; }
 .about-paragraph { margin-top: 12rpx; color: #a0adbf; font-size: 19rpx; line-height: 1.7; }
-.repository-button { margin-top: 20rpx; border: 1rpx solid rgba(233,189,127,.27); border-radius: 14rpx; background: rgba(233,189,127,.09); color: #e9bd7f; font-size: 19rpx; }
+.resource-actions { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 18rpx; }
+.repository-button { margin: 0; padding: 0 16rpx; border: 1rpx solid rgba(233,189,127,.27); border-radius: 14rpx; background: rgba(233,189,127,.09); color: #e9bd7f; font-size: 19rpx; line-height: 2.2; }
 .about-footer { margin-top: 23rpx; color: #718097; font-size: 17rpx; text-align: center; }
