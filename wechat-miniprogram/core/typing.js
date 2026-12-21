@@ -26,4 +26,18 @@ function typingStats(correctCharacters, typedCharacters, elapsedMs) {
   };
 }
 
-module.exports = { editDistance, normalizeText, typingStats };
+function typingDelta(previous, next, target) {
+  const clean = (value) => String(value || "").normalize("NFKC").replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[‐‑–—]/g, "-").replace(/\s/g, " ");
+  const before = Array.from(clean(previous));
+  const after = Array.from(clean(next));
+  const expected = Array.from(clean(target));
+  let prefix = 0;
+  while (prefix < before.length && prefix < after.length && before[prefix] === after[prefix]) prefix += 1;
+  let suffix = 0;
+  while (suffix < before.length - prefix && suffix < after.length - prefix && before[before.length - 1 - suffix] === after[after.length - 1 - suffix]) suffix += 1;
+  const added = after.slice(prefix, after.length - suffix);
+  const correct = added.filter((character, index) => character.toLowerCase() === (expected[prefix + index] || "").toLowerCase()).length;
+  return { total: added.length, correct };
+}
+
+module.exports = { editDistance, normalizeText, typingDelta, typingStats };

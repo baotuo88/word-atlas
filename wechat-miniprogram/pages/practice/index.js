@@ -1,5 +1,5 @@
 const words = require("../../seed");
-const { editDistance, typingStats } = require("../../core/typing");
+const { editDistance, typingDelta, typingStats } = require("../../core/typing");
 const { acceptsSentence, acceptsSpelling } = require("../../core/spelling");
 const { loadProgress, recordSpeaking, recordTyping } = require("../../services/progress");
 const { loadVocabulary, loadWordEntry } = require("../../services/atlas");
@@ -209,7 +209,11 @@ Page({
     if (mode === "dictation" && word.audioExample) playAudio(word.audioExample);
   },
 
-  onInput(event) { this.setData({ value: event.detail.value }); },
+  onInput(event) {
+    const value = event.detail.value;
+    if (this.data.current && typingDelta(this.data.value, value, this.data.current.target).total > 0) playCue("key");
+    this.setData({ value });
+  },
 
   submitAnswer() {
     if (this.data.submitted || !this.data.current) return;
