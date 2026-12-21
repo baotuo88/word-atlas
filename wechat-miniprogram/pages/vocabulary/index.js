@@ -271,7 +271,8 @@ Page({
 
   openGalaxy() {
     playCue("fly");
-    wx.navigateTo({ url: "/pages/galaxy/index" });
+    const query = String(this.data.query || "").trim();
+    wx.navigateTo({ url: query ? `/pages/galaxy/index?q=${encodeURIComponent(query)}` : "/pages/galaxy/index" });
   },
 
   chooseStarTopic(event) {

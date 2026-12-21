@@ -19,7 +19,8 @@ function createPage(words, progress, topics = []) {
     "../../core/search": { searchAtlas: (items, query) => items.filter((word) => word.word.includes(query)) },
     "../../services/theme": { applyTheme: () => "theme-dark" },
   };
-  const wx = { getStorageSync() {}, setStorageSync() {}, stopPullDownRefresh() {} };
+  const navigations = [];
+  const wx = { getStorageSync() {}, setStorageSync() {}, stopPullDownRefresh() {}, navigateTo: ({ url }) => navigations.push(url) };
   new Function("Page", "require", "wx", fs.readFileSync(path.join(mini, "pages/vocabulary/index.js"), "utf8"))(
     (definition) => { page = definition; },
     (id) => { assert.ok(id in dependencies, `Unexpected import ${id}`); return dependencies[id]; },
@@ -27,6 +28,7 @@ function createPage(words, progress, topics = []) {
   );
   page.data = structuredClone(page.data);
   page.setData = (updates, callback) => { Object.assign(page.data, updates); callback?.(); };
+  page.navigations = navigations;
   return page;
 }
 
@@ -79,4 +81,13 @@ test("topic picker leaves all topics visible by default and filters by topic key
   assert.deepEqual(page.data.items.map((word) => word.id), ["one", "two"]);
   page.chooseTopic({ detail: { value: "1" } });
   assert.deepEqual(page.data.items.map((word) => word.id), ["one"]);
+});
+
+test("opening the galaxy carries the current word search", async () => {
+  const words = [{ id: "moon", word: "moon", meaning: "月亮" }];
+  const page = createPage(words, { seenIds: [], favoriteIds: [], incorrectIds: [], knownIds: [], cards: {} });
+  await page.loadData();
+  page.data.query = "moon phase";
+  page.openGalaxy();
+  assert.deepEqual(page.navigations, ["/pages/galaxy/index?q=moon%20phase"]);
 });

@@ -8,6 +8,8 @@ const mini = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const galaxyModule = { exports: {} };
 new Function("module", fs.readFileSync(path.join(mini, "core/galaxy.js"), "utf8"))(galaxyModule);
 const galaxy = galaxyModule.exports;
+const searchModule = { exports: {} };
+new Function("module", fs.readFileSync(path.join(mini, "core/search.js"), "utf8"))(searchModule);
 const words = [
   { id: "star & sky", word: "star", topic: "space" },
   { id: "moon", word: "moon", topic: "space" },
@@ -40,6 +42,7 @@ function createPage(options = {}) {
     },
     fillRect() {},
     beginPath() {},
+    stroke() {},
     arc(x, y, radius) { circle = { x, y, radius }; },
     fill() { frame.stars.push({ ...circle, alpha: this.globalAlpha, color: this.fillStyle }); },
   };
@@ -54,6 +57,7 @@ function createPage(options = {}) {
     "../../services/poster": { sharePoster() {} },
     "../../services/theme": { applyTheme: () => "theme-light" },
     "../../core/galaxy": galaxy,
+    "../../core/search": searchModule.exports,
   };
   const selector = {
     in() { return this; },
@@ -94,8 +98,8 @@ function createPage(options = {}) {
     }
     clock = end;
   }
-  async function open() {
-    const loading = page.onLoad();
+  async function open(options) {
+    const loading = page.onLoad(options);
     page.onShow();
     page.onReady();
     await loading;
@@ -106,6 +110,77 @@ function createPage(options = {}) {
     finishCanvas: () => selectorCallback(),
   };
 }
+
+function assertCentered(page, id) {
+  const point = page.points.find((point) => point.id === id);
+  const projected = galaxy.projectGalaxyPoint(point, page.view);
+  assert.ok(Math.abs(projected.x - page.view.width / 2) < 1e-8);
+  assert.ok(Math.abs(projected.y - page.view.height / 2) < 1e-8);
+}
+
+test("a galaxy opened from vocabulary search lists and focuses matching stars", async () => {
+  const catalog = [
+    { id: "moon", word: "moon", meaning: "月亮", topic: "space" },
+    { id: "sun", word: "sun", meaning: "太阳", topic: "space" },
+  ];
+  const { page, open, advance } = createPage({ loadVocabulary: async () => ({ words: catalog }) });
+  await open({ q: "moon" });
+  assert.equal(page.data.focusQuery, "moon");
+  assert.deepEqual(page.data.focusWords.map((word) => word.id), ["moon"]);
+  assert.equal(page.data.focusedId, "moon");
+  advance(640);
+  assertCentered(page, "moon");
+});
+
+test("search results use ranked bilingual search and let the user focus another matching star", async () => {
+  const catalog = [
+    { id: "light", word: "moonlight", meaning: "月光" },
+    { id: "moon", word: "moon", meaning: "月亮" },
+    ...Array.from({ length: 7 }, (_, i) => ({ id: `moon-${i}`, word: `moon ${i}` })),
+  ];
+  const { page, open, advance } = createPage({ loadVocabulary: async () => ({ words: catalog }) });
+  await open({ q: "moon" });
+  assert.equal(page.data.focusWords.length, 5);
+  assert.equal(page.data.focusWords[0].id, "moon");
+  page.focusStar({ currentTarget: { dataset: { id: "moon-1" } } });
+  advance(640);
+  assert.equal(page.data.focusedId, "moon-1");
+  assertCentered(page, "moon-1");
+  page.onHide();
+  page.onShow();
+  advance(640);
+  assertCentered(page, "moon-1");
+  page.focusStar({ currentTarget: { dataset: { id: "unknown" } } });
+  assert.equal(page.data.focusedId, "moon-1");
+});
+
+test("galaxy decodes Chinese search and handles malformed or empty search parameters", async () => {
+  const catalog = [{ id: "moon", word: "moon", meaning: "月亮" }];
+  for (const [q, expected] of [[encodeURIComponent(" 月亮 "), "月亮"], ["月亮", "月亮"], ["%broken", "%broken"], ["  ", ""]]) {
+    const { page, open, advance } = createPage({ loadVocabulary: async () => ({ words: catalog }) });
+    await open({ q });
+    assert.equal(page.data.focusQuery, expected);
+    assert.equal(page.data.focusWords.length, expected === "月亮" ? 1 : 0);
+    advance(640);
+    if (expected === "月亮") assertCentered(page, "moon");
+    else assert.equal(page.data.focusedId, "");
+    page.onUnload();
+  }
+});
+
+test("search focus waits for the canvas and for the page to become visible", async () => {
+  const { page, open, finishCanvas, advance, timers } = createPage({ delayedCanvas: true });
+  await open({ q: "moon" });
+  assert.equal(page.data.focusedId, "");
+  page.onHide();
+  finishCanvas();
+  assert.equal(page.data.focusedId, "");
+  assert.equal(timers.size, 0);
+  page.onShow();
+  advance(640);
+  assert.equal(page.data.focusedId, "moon");
+  assertCentered(page, "moon");
+});
 
 test("galaxy animates star brightness and core glow without moving tap targets or updating page data every frame", async () => {
   const { page, frames, timers, updates, open, advance } = createPage({ progress: { knownIds: ["moon"] } });

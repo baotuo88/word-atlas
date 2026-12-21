@@ -6,13 +6,14 @@ const { loadSettings } = require("../../services/settings");
 const { AMBIENCE_BASE_URL } = require("../../config");
 const { sharePoster } = require("../../services/poster");
 const { applyTheme } = require("../../services/theme");
+const { searchAtlas } = require("../../core/search");
 const { aimGalaxyView, chooseGalaxyTarget, findNearestGalaxyPoint, makeGalaxyPoints, projectGalaxyPoint } = require("../../core/galaxy");
 
 const STATE_COLORS = { new: "#77869e", seen: "#91a9c6", learning: "#83d3cf", mastered: "#f1c77f" };
 const FRAME_INTERVAL = 80;
 
 Page({
-  data: { loading: true, loadError: false, total: 0, lit: 0, motionEnabled: true, themeClass: "theme-dark", quickStar: null },
+  data: { loading: true, loadError: false, total: 0, lit: 0, motionEnabled: true, themeClass: "theme-dark", quickStar: null, focusQuery: "", focusWords: [], focusedId: "" },
 
   onShow() {
     this.visible = true;
@@ -37,7 +38,10 @@ Page({
     };
   },
 
-  onLoad() {
+  onLoad(options = {}) {
+    let focusQuery = String(options.q || "");
+    try { focusQuery = decodeURIComponent(focusQuery); } catch (_) {}
+    this.setData({ focusQuery: focusQuery.trim() });
     this.view = { yaw: 0.25, pitch: 0.18, zoom: 1, width: 0, height: 0, radius: 0 };
     this.drag = null;
     this.motionTime = 0;
@@ -81,6 +85,7 @@ Page({
       this.view.width = width;
       this.view.height = height;
       this.view.radius = Math.min(width, height) * 0.43;
+      this.autoFocusSearch();
       this.drawField();
       this.startAnimation();
     });
@@ -94,6 +99,8 @@ Page({
       const catalog = await loadVocabulary();
       if (this.unloaded) return;
       this.words = catalog.words || [];
+      const focusWords = this.data.focusQuery ? searchAtlas(this.words, this.data.focusQuery, 5).map(({ id, word, meaning }) => ({ id, word, meaning: meaning || "" })) : [];
+      this.setData({ focusWords });
       this.refreshField();
     } catch (error) {
       if (this.unloaded) return;
@@ -110,8 +117,27 @@ Page({
     this.points = makeGalaxyPoints(this.words, loadProgress());
     this.projectedField = null;
     this.setData({ total: this.points.length, lit: this.points.filter((point) => point.state !== "new").length, loading: false, loadError: false });
+    this.autoFocusSearch();
     this.drawField();
     this.startAnimation();
+  },
+
+  autoFocusSearch() {
+    if (this.autoFocusedId || !this.visible || !this.context || this.unloaded) return;
+    const target = this.points?.find((point) => point.id === this.data.focusWords[0]?.id);
+    if (!target) return;
+    this.autoFocusedId = target.id;
+    this.setData({ focusedId: target.id });
+    this.flyToPoint(target);
+  },
+
+  focusStar(event) {
+    const id = event.currentTarget.dataset.id;
+    if (!this.data.focusWords.some((word) => word.id === id)) return;
+    const target = this.points?.find((point) => point.id === id);
+    if (!target) return;
+    this.setData({ focusedId: id });
+    this.flyToPoint(target);
   },
 
   startAnimation() {
@@ -174,6 +200,15 @@ Page({
       ctx.arc(star.x, star.y, radius, 0, Math.PI * 2);
       ctx.fillStyle = STATE_COLORS[star.point.state];
       ctx.fill();
+      if (star.point.id === this.data.focusedId) {
+        ctx.globalAlpha = 1;
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, radius + 5, 0, Math.PI * 2);
+        ctx.strokeStyle = "#f1c77f";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.globalAlpha = depthAlpha * (learned ? 0.75 + twinkle * 0.25 : twinkle);
+      }
       if (star.point.state === "mastered" && radius > 1.3) {
         ctx.beginPath();
         ctx.arc(star.x, star.y, radius * 2.8, 0, Math.PI * 2);
@@ -246,6 +281,11 @@ Page({
   flyToLitStar() {
     const target = chooseGalaxyTarget(this.points);
     if (!target) return;
+    this.setData({ focusedId: target.id });
+    this.flyToPoint(target);
+  },
+
+  flyToPoint(target) {
     if (this.flyTimer != null) clearTimeout(this.flyTimer);
     const start = { ...this.view };
     const goal = aimGalaxyView(target, start);

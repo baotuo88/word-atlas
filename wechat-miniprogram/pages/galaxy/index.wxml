@@ -13,6 +13,15 @@
     </view>
     <view class="galaxy-center-mark">✦</view>
   </view>
+  <view wx:if="{{focusQuery && !loading && !loadError}}" class="galaxy-search">
+    <view wx:if="{{focusWords.length}}" class="galaxy-search-title">搜索「{{focusQuery}}」 · 点击单词定位星星</view>
+    <view wx:else class="galaxy-search-title">搜索「{{focusQuery}}」 · 暂无匹配词汇</view>
+    <view wx:if="{{focusWords.length}}" class="galaxy-search-results">
+      <button wx:for="{{focusWords}}" wx:key="id" class="galaxy-search-word {{focusedId === item.id ? 'is-focused' : ''}}" data-id="{{item.id}}" bindtap="focusStar" aria-label="定位 {{item.word}}">
+        <text>{{item.word}}</text><text wx:if="{{item.meaning}}" class="galaxy-search-meaning">{{item.meaning}}</text>
+      </button>
+    </view>
+  </view>
   <view class="galaxy-legend">
     <view><view class="legend-dot dot-new"></view>未学</view>
     <view><view class="legend-dot dot-learning"></view>学习中</view>
