@@ -44,6 +44,19 @@ test("splash targets are deterministic, bounded, and fill the requested particle
   assert.ok(first.every(({ x, y }) => Number.isFinite(x) && Number.isFinite(y)));
 });
 
+test("splash particle targets spell WORD ATLAS across the brand wordmark area", () => {
+  const points = makeSplashTargets(375, 812, 360);
+  const unit = Math.min(375, 812) / 92;
+  const wordmarkTop = 812 * 0.24 + unit * 23;
+  const wordmarkBottom = wordmarkTop + unit * 0.72 * 7;
+  const wordmark = points.filter(({ y }) => y >= wordmarkTop && y <= wordmarkBottom);
+  assert.ok(wordmark.length > 60);
+  const columns = new Set(wordmark.map(({ x }) => Math.floor(x / (unit * 0.72))));
+  assert.ok(columns.size >= 45);
+  assert.ok(Math.min(...wordmark.map(({ x }) => x)) < 115);
+  assert.ok(Math.max(...wordmark.map(({ x }) => x)) > 260);
+});
+
 test("splash particle field starts, opens into a burst, and stops cleanly", () => {
   const clock = scheduler();
   const { canvas, calls } = createCanvas();

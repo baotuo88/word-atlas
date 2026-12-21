@@ -32,9 +32,29 @@ function addGlyph(targets, glyph, left, top, scale) {
       if (glyph[row][column] !== "1") continue;
       const x = left + column * scale;
       const y = top + row * scale;
-      addLine(targets, x, y, x + scale * 0.72, y, 2);
-      addLine(targets, x, y, x, y + scale * 0.72, 2);
+      targets.push({ x: x + scale * 0.36, y: y + scale * 0.36 });
     }
+  }
+}
+
+const WORDMARK = {
+  W: ["10001", "10001", "10001", "10101", "10101", "10101", "01010"],
+  O: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+  R: ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+  D: ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+  A: ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+  T: ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+  L: ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+  S: ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+};
+
+function addWordmark(targets, centerX, top, scale) {
+  const letters = "WORD ATLAS";
+  const advance = scale * 6.2;
+  let x = centerX - (letters.length * advance - scale * 1.2) / 2;
+  for (const letter of letters) {
+    if (letter !== " ") addGlyph(targets, WORDMARK[letter], x, top, scale);
+    x += advance;
   }
 }
 
@@ -50,9 +70,7 @@ function makeSplashTargets(width, height, count = 320) {
   addGlyph(targets, ["11110", "10001", "11110", "10001", "11110", "00100", "01010"], cx - unit * 8, compassY + unit * 11, unit);
   addGlyph(targets, ["00100", "11111", "10101", "00100", "01110", "10101", "00100"], cx + unit * 1.3, compassY + unit * 11, unit);
   const wordmarkY = compassY + unit * 23;
-  addLine(targets, cx - unit * 13, wordmarkY, cx + unit * 13, wordmarkY, 70);
-  addLine(targets, cx - unit * 10, wordmarkY + unit * 2.4, cx + unit * 10, wordmarkY + unit * 2.4, 54);
-  addRing(targets, cx, wordmarkY + unit * 1.2, unit * 14, 45, Math.PI * 0.1);
+  addWordmark(targets, cx, wordmarkY, unit * 0.72);
 
   const seed = targets.slice();
   let index = 0;
