@@ -237,11 +237,12 @@ Page({
   },
 
   changeTheme(event) {
-    const settings = updateSettings({ theme: event.detail.value ? "light" : "dark" });
+    const settings = updateSettings({ theme: event.currentTarget.dataset.theme });
     const themeClass = applyTheme(settings.theme);
     this.setData({ theme: settings.theme, themeClass });
     playCue("tap");
-    wx.showToast({ title: settings.theme === "light" ? "已切换浅色主题" : "已切换深色主题", icon: "none" });
+    const labels = { system: "跟随系统", light: "浅色主题", dark: "深色主题" };
+    wx.showToast({ title: `已切换${labels[settings.theme] || labels.dark}`, icon: "none" });
   },
 
   async chooseAmbience(event) {

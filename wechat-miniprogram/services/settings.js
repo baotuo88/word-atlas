@@ -15,7 +15,7 @@ function loadSettings() {
     splash: typeof saved.splash === "boolean" ? saved.splash : DEFAULTS.splash,
     spell: typeof saved.spell === "boolean" ? saved.spell : DEFAULTS.spell,
     dataset: saved.dataset === "private" ? "private" : DEFAULTS.dataset,
-    theme: saved.theme === "light" ? "light" : DEFAULTS.theme,
+    theme: ["system", "light", "dark"].includes(saved.theme) ? saved.theme : DEFAULTS.theme,
     ambience: AMBIENCE_IDS.includes(saved.ambience) ? saved.ambience : DEFAULTS.ambience,
     ambienceVolume: Number.isFinite(saved.ambienceVolume) ? Math.max(0, Math.min(1, saved.ambienceVolume)) : DEFAULTS.ambienceVolume,
     dailyNew: Number.isFinite(saved.dailyNew) ? Math.max(1, Math.min(100, Math.round(saved.dailyNew))) : DEFAULTS.dailyNew,
@@ -31,7 +31,7 @@ function updateSettings(patch) {
   settings.splash = Boolean(settings.splash);
   settings.spell = Boolean(settings.spell);
   settings.dataset = settings.dataset === "private" ? "private" : "open";
-  settings.theme = settings.theme === "light" ? "light" : "dark";
+  settings.theme = ["system", "light", "dark"].includes(settings.theme) ? settings.theme : DEFAULTS.theme;
   if (!AMBIENCE_IDS.includes(settings.ambience)) settings.ambience = DEFAULTS.ambience;
   settings.ambienceVolume = Number.isFinite(settings.ambienceVolume) ? Math.max(0, Math.min(1, settings.ambienceVolume)) : DEFAULTS.ambienceVolume;
   settings.dailyNew = Number.isFinite(settings.dailyNew) ? Math.max(1, Math.min(100, Math.round(settings.dailyNew))) : DEFAULTS.dailyNew;

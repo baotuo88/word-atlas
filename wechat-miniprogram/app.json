@@ -18,6 +18,7 @@
     "backgroundColor": "#101827",
     "backgroundTextStyle": "light"
   },
+  "darkmode": true,
   "permission": {
     "scope.record": {
       "desc": "用于录制英语跟读练习，方便你回听自己的朗读"

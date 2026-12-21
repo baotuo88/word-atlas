@@ -46,3 +46,10 @@ test("keeps the splash preference when other preferences change", () => {
   updateSettings({ sfx: false });
   assert.equal(loadSettings().splash, false);
 });
+
+test("persists the system theme choice and sanitizes unsupported themes", () => {
+  const { loadSettings, updateSettings } = createSettings();
+  assert.equal(updateSettings({ theme: "system" }).theme, "system");
+  assert.equal(loadSettings().theme, "system");
+  assert.equal(updateSettings({ theme: "automatic" }).theme, "dark");
+});

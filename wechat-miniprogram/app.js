@@ -24,5 +24,17 @@ App({
       .catch((error) => console.warn("恢复环境音失败", error));
   },
 
+  onThemeChange() {
+    const theme = loadSettings().theme;
+    const themeClass = applyTheme(theme);
+    try {
+      for (const page of getCurrentPages()) {
+        if (page.data && Object.prototype.hasOwnProperty.call(page.data, "themeClass")) {
+          page.setData({ themeClass });
+        }
+      }
+    } catch (_) { /* theme colors still update when page inspection is unavailable */ }
+  },
+
   onHide() { stopAmbience(); },
 });

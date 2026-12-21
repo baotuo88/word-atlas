@@ -5,12 +5,24 @@ const COLORS = {
   light: { page: "#f6f1e7", navigation: "#f6f1e7", front: "#182033" },
 };
 
+function systemTheme() {
+  try {
+    return wx.getSystemInfoSync?.().theme === "light" ? "light" : "dark";
+  } catch (_) {
+    return "dark";
+  }
+}
+
+function resolveTheme(theme = loadSettings().theme) {
+  return theme === "light" || theme === "dark" ? theme : systemTheme();
+}
+
 function themeClass(theme) {
-  return theme === "light" ? "theme-light" : "theme-dark";
+  return resolveTheme(theme) === "light" ? "theme-light" : "theme-dark";
 }
 
 function applyTheme(theme = loadSettings().theme) {
-  const selected = theme === "light" ? "light" : "dark";
+  const selected = resolveTheme(theme);
   const colors = COLORS[selected];
   try {
     wx.setNavigationBarColor({ frontColor: colors.front, backgroundColor: colors.navigation });
@@ -19,4 +31,4 @@ function applyTheme(theme = loadSettings().theme) {
   return themeClass(selected);
 }
 
-module.exports = { applyTheme, themeClass };
+module.exports = { applyTheme, resolveTheme, themeClass };

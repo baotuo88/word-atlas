@@ -92,8 +92,12 @@
     <switch checked="{{splash}}" data-key="splash" bindchange="changePreference" color="#e6b978" />
   </view>
   <view class="setting-row card level-setting">
-    <view><view class="setting-title">浅色主题</view><view class="setting-hint">关闭后使用深色星空主题</view></view>
-    <switch checked="{{theme === 'light'}}" bindchange="changeTheme" color="#e6b978" />
+    <view><view class="setting-title">外观</view><view class="setting-hint">可跟随设备系统的浅色或深色模式</view></view>
+    <view class="retention-control">
+      <text data-theme="system" bindtap="changeTheme" class="{{theme === 'system' ? 'retention-active' : ''}}">系统</text>
+      <text data-theme="light" bindtap="changeTheme" class="{{theme === 'light' ? 'retention-active' : ''}}">浅色</text>
+      <text data-theme="dark" bindtap="changeTheme" class="{{theme === 'dark' ? 'retention-active' : ''}}">深色</text>
+    </view>
   </view>
   <view class="setting-row card level-setting">
     <view><view class="setting-title">复习时加入拼写题</view><view class="setting-hint">熟悉的复习词会穿插拼写回忆，新词组暂不受影响</view></view>
