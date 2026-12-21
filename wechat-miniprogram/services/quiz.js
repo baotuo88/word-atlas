@@ -28,10 +28,15 @@ function buildSession(words, choices, accent = "uk", settings = {}) {
     const distractors = choices.filter((candidate) => candidate.id !== word.id && candidate.meaning !== word.meaning);
     const pool = shuffle(distractors, Date.now() + index).slice(0, 3);
     const answerChoice = { id: word.id, meaning: word.meaning, word: word.word };
-    const options = mode === "spell" ? [] : shuffle([answerChoice, ...pool], Date.now() + index * 37).map((item, optionIndex) => ({
+    const retryChoices = shuffle([answerChoice, ...pool], Date.now() + index * 37).map((item, optionIndex) => ({
       id: item.id,
-      text: mode === "picture" ? item.word : item.meaning,
+      word: item.word,
+      meaning: item.meaning,
       letter: ["A", "B", "C", "D"][optionIndex],
+    }));
+    const options = mode === "spell" ? [] : retryChoices.map((item) => ({
+      ...item,
+      text: mode === "meaning" ? item.meaning : item.word,
     }));
     return {
       id: word.id,
@@ -48,6 +53,7 @@ function buildSession(words, choices, accent = "uk", settings = {}) {
       exampleZh: word.exampleZh,
       answerId: word.id,
       options,
+      retryChoices,
     };
   });
 }
@@ -82,13 +88,24 @@ function buildStudySession(reviewWords, newWords, choices, accent = "uk", settin
 
 function queueRetry(questions, index) {
   const question = questions[index];
-  if (!question || question.retry) return questions;
+  if (!question) return questions;
+  const retryCount = questions.filter((item) => item.id === question.id && item.retry).length;
+  if (retryCount >= 2) return questions;
+  const choices = question.retryChoices?.length ? question.retryChoices : question.options;
+  const canChangeMode = choices?.length && choices.every((item) => item.word && item.meaning);
+  const mode = canChangeMode
+    ? question.mode === "meaning"
+      ? question.image ? "picture" : "listen"
+      : "meaning"
+    : question.mode;
   const retry = {
     ...question,
+    mode,
     retry: true,
-    options: question.options.length > 1
-      ? [...question.options.slice(1), question.options[0]]
-      : question.options.slice(),
+    options: mode === "spell" ? [] : choices.map((item) => ({
+      ...item,
+      text: mode === "meaning" ? item.meaning || item.text : item.word || item.text,
+    })),
   };
   const next = questions.slice();
   next.splice(Math.min(next.length, index + 4), 0, retry);

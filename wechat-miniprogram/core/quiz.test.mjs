@@ -71,6 +71,7 @@ test("creates listening questions with the selected accent and carries audio sou
   assert.equal(session[3].mode, "listen-us");
   assert.equal(session[3].audioUs, "us-3.mp3");
   assert.equal(session[3].audioUk, "uk-3.mp3");
+  assert.ok(session[3].options.some((option) => option.id === "w3" && option.text === "word3"));
 });
 
 test("adds spelling recall for mature reviewed words when the preference is enabled", () => {
@@ -103,15 +104,28 @@ test("turning spelling off rewrites only remaining spelling questions and keeps 
   assert.equal(applySpellSetting(rewritten, true, choices), rewritten);
 });
 
-test("queues one missed word for later practice and never queues a retry again", () => {
-  const questions = Array.from({ length: 6 }, (_, index) => ({
-    id: `word-${index}`,
-    options: ["a", "b", "c", "d"].map((id) => ({ id })),
-  }));
-  const withRetry = queueRetry(questions, 0);
-  assert.equal(withRetry.length, 7);
-  assert.equal(withRetry[4].id, "word-0");
-  assert.equal(withRetry[4].retry, true);
-  assert.notEqual(withRetry[4].options[0].id, questions[0].options[0].id);
-  assert.equal(queueRetry(withRetry, 4), withRetry);
+test("retries a missed word twice using a different question mode", () => {
+  const original = {
+    id: "word-0", mode: "meaning", word: "word", meaning: "词义", image: "word.webp", answerId: "a",
+    options: [
+      { id: "a", word: "word", meaning: "词义", text: "词义" },
+      { id: "b", word: "other", meaning: "其他", text: "其他" },
+      { id: "c", word: "spare", meaning: "备用", text: "备用" },
+      { id: "d", word: "extra", meaning: "额外", text: "额外" },
+    ],
+  };
+  const questions = [original, ...Array.from({ length: 5 }, (_, index) => ({ id: `word-${index + 1}`, mode: "meaning", options: [] }))];
+  const firstRetry = queueRetry(questions, 0);
+  assert.equal(firstRetry.length, 7);
+  assert.equal(firstRetry[4].id, "word-0");
+  assert.equal(firstRetry[4].retry, true);
+  assert.equal(firstRetry[4].mode, "picture");
+  assert.equal(firstRetry[4].options[0].text, firstRetry[4].options[0].word);
+
+  const secondRetry = queueRetry(firstRetry, 4);
+  assert.equal(secondRetry.length, 8);
+  assert.equal(secondRetry[7].id, "word-0");
+  assert.equal(secondRetry[7].mode, "meaning");
+  assert.equal(secondRetry[7].retry, true);
+  assert.equal(queueRetry(secondRetry, 7), secondRetry);
 });

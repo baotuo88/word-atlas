@@ -21,7 +21,7 @@
       <text class="progress-count">{{index + 1}} / {{total}}</text>
     </view>
 
-    <view class="question-label">{{question.mode === 'intro' ? '先认识这个新单词' : question.mode === 'spell' ? '根据释义和例句拼出英文单词' : question.mode === 'picture' ? '根据图片选择对应的英文单词' : question.mode === 'listen' || question.mode === 'listen-us' ? '听发音，选择对应的中文释义' : '选择最贴近的中文释义'}}</view>
+    <view class="question-label">{{question.mode === 'intro' ? '先认识这个新单词' : question.mode === 'spell' ? '根据释义和例句拼出英文单词' : question.mode === 'picture' ? '根据图片选择对应的英文单词' : question.mode === 'listen' || question.mode === 'listen-us' ? '听发音，选择对应的英文单词' : '选择最贴近的中文释义'}}</view>
     <view wx:if="{{question.mode === 'intro'}}" class="question-card card intro-card">
       <view wx:if="{{question.cefr}}" class="cefr-tag">{{question.cefr}}</view>
       <image wx:if="{{question.image}}" class="word-image" src="{{question.image}}" mode="aspectFill" lazy-load />
@@ -50,7 +50,7 @@
       <view wx:if="{{question.mode === 'spell'}}" class="spell-definition">{{question.meaning}}</view>
       <image wx:if="{{question.mode === 'spell' && question.image}}" class="word-image spell-image" src="{{question.image}}" mode="aspectFit" lazy-load />
       <view class="question-rule"></view>
-      <view class="question-prompt">{{question.mode === 'spell' ? question.example : '这个单词最接近下面哪个意思？'}}</view>
+      <view class="question-prompt">{{question.mode === 'spell' ? question.example : question.mode === 'listen' || question.mode === 'listen-us' ? '听发音，选择对应的英文单词。' : '这个单词最接近下面哪个意思？'}}</view>
     </view>
 
     <view wx:if="{{question.mode === 'spell'}}" class="spell-answer-card card">
