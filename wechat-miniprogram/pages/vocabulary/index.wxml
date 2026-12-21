@@ -71,4 +71,5 @@
     <view class="empty-copy">试试其他关键词，或切换上方分类。</view>
   </view>
   <view class="attribution">Word Atlas contributors · CC BY 4.0</view>
+  <quick-actions />
 </view>

@@ -1,0 +1,16 @@
+<view class="quick-actions">
+  <button wx:if="{{!open}}" class="quick-actions-trigger" bindtap="toggle" aria-label="打开快捷面板">⌘</button>
+  <view wx:if="{{open}}" class="quick-actions-mask" catchtap="close" catchtouchmove="stopTap">
+    <view class="quick-actions-panel" catchtap="stopTap" catchtouchmove="stopTap">
+      <view class="quick-actions-heading">
+        <view><view class="quick-actions-title">快速前往</view><view class="quick-actions-subtitle">搜索、学习与项目入口</view></view>
+        <button class="quick-actions-close" bindtap="close" aria-label="关闭快捷面板">×</button>
+      </view>
+      <view class="quick-actions-list">
+        <button wx:for="{{actions}}" wx:key="id" class="quick-actions-item" data-id="{{item.id}}" bindtap="openAction">
+          <text class="quick-actions-icon">{{item.icon}}</text><text>{{item.label}}</text><text class="quick-actions-arrow">›</text>
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

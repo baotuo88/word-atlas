@@ -63,5 +63,6 @@
     <view class="lookup-panel-meaning">{{quickLookup.meaning}}</view>
     <view class="lookup-panel-actions"><button wx:if="{{quickLookup.audioUk || quickLookup.audioUs}}" class="favorite-button" bindtap="playLookupPronunciation">播放发音</button><button class="primary-button" bindtap="openLookupWord">打开完整词卡 →</button></view>
   </view>
+  <quick-actions />
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

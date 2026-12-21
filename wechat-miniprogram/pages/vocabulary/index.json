@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "我的词库",
-  "enablePullDownRefresh": true
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

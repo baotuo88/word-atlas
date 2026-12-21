@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "拼写练习"
+  "navigationBarTitleText": "拼写练习",
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "关于宝拓开口说英语"
+  "navigationBarTitleText": "关于宝拓开口说英语",
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

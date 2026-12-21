@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "我的学习"
+  "navigationBarTitleText": "我的学习",
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

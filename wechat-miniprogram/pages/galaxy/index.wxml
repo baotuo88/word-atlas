@@ -49,5 +49,6 @@
       <view class="galaxy-preview-actions"><button class="galaxy-preview-close" bindtap="closeQuickStar">继续看星图</button><button class="galaxy-preview-open" bindtap="openQuickStar">打开词卡　→</button></view>
     </view>
   </view>
+  <quick-actions />
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

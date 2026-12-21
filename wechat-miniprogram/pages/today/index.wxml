@@ -152,4 +152,5 @@
       <view class="onboarding-privacy">无需注册，学习记录保存在当前设备。</view>
     </view>
   </view>
+  <quick-actions />
 </view>

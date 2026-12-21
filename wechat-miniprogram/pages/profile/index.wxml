@@ -201,4 +201,5 @@
   </view>
   <button class="clear-button" bindtap="clearAll">清空本机学习记录</button>
   <view class="about-entry" bindtap="openAbout">关于宝拓开口说英语　›</view>
+  <quick-actions />
 </view>

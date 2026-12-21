@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "词汇星图",
-  "disableScroll": true
+  "disableScroll": true,
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

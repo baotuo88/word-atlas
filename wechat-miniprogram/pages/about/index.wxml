@@ -30,4 +30,5 @@
     </view>
   </view>
   <view class="about-footer">宝拓开口说英语 · 为每一段持续学习留下一点光</view>
+  <quick-actions />
 </view>

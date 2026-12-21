@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --import tsx --test src/**/*.test.ts",
-    "test:wechat": "node --test wechat-miniprogram/core/*.test.mjs wechat-miniprogram/services/*.test.mjs wechat-miniprogram/pages/about/*.test.mjs wechat-miniprogram/pages/today/*.test.mjs wechat-miniprogram/pages/search/*.test.mjs wechat-miniprogram/pages/vocabulary/*.test.mjs wechat-miniprogram/pages/galaxy/*.test.mjs wechat-miniprogram/pages/practice/*.test.mjs wechat-miniprogram/pages/learn/*.test.mjs",
+    "test:wechat": "node --test wechat-miniprogram/core/*.test.mjs wechat-miniprogram/services/*.test.mjs wechat-miniprogram/components/*/*.test.mjs wechat-miniprogram/pages/about/*.test.mjs wechat-miniprogram/pages/today/*.test.mjs wechat-miniprogram/pages/search/*.test.mjs wechat-miniprogram/pages/vocabulary/*.test.mjs wechat-miniprogram/pages/galaxy/*.test.mjs wechat-miniprogram/pages/practice/*.test.mjs wechat-miniprogram/pages/learn/*.test.mjs",
     "test:py": "python3 -m unittest discover -s scripts -p 'test_*.py' -v",
     "test:e2e": "node e2e/smoke.spec.mjs",
     "check:atlas": "node scripts/check-atlas.mjs",

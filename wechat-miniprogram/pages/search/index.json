@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "全局搜索",
-  "onReachBottomDistance": 160
+  "onReachBottomDistance": 160,
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

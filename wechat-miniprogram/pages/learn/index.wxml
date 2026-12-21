@@ -106,5 +106,6 @@
     <button class="secondary-button" open-type="share">分享练习结果</button>
     <button class="primary-button" bindtap="finish">返回学习首页</button>
   </view>
+  <quick-actions />
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

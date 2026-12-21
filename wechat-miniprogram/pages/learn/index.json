@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "今日练习"
+  "navigationBarTitleText": "今日练习",
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

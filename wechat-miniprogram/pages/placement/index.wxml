@@ -48,5 +48,6 @@
     <button class="placement-back" bindtap="finish">返回我的学习</button>
     <view class="placement-disclaimer">结果根据本次自我评估估算，仅用于推荐学习起点。</view>
   </view>
+  <quick-actions />
 </view>
 <canvas type="2d" id="sharePoster" class="poster-canvas"></canvas>

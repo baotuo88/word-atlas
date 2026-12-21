@@ -2,5 +2,8 @@
   "navigationBarTitleText": "词汇量定级",
   "navigationBarBackgroundColor": "#101827",
   "navigationBarTextStyle": "white",
-  "backgroundColor": "#101827"
+  "backgroundColor": "#101827",
+  "usingComponents": {
+    "quick-actions": "/components/quick-actions/index"
+  }
 }

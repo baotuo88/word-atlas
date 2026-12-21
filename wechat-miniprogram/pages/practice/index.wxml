@@ -82,4 +82,5 @@
     <button class="primary-button start-button" bindtap="startRound">再练一轮</button>
     <button class="exit-round" bindtap="leaveRound">返回练习设置</button>
   </view>
+  <quick-actions />
 </view>
