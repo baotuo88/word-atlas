@@ -7,11 +7,21 @@ const { resolveAudioSource } = require("../../services/media");
 const { loadSettings } = require("../../services/settings");
 const { searchAtlas } = require("../../core/search");
 const { applyTheme } = require("../../services/theme");
+const MASTERED_STABILITY_DAYS = 21;
+
+function isMastered(card) {
+  if (!card) return false;
+  const state = Number(card.state ?? card.st);
+  const stability = Number(card.stability ?? card.s);
+  return state === 2 && stability >= MASTERED_STABILITY_DAYS;
+}
 
 const FILTERS = [
   { id: "all", label: "全部" },
   { id: "new", label: "未学习" },
   { id: "learned", label: "学过" },
+  { id: "learning", label: "学习中" },
+  { id: "mastered", label: "已掌握" },
   { id: "favorite", label: "收藏" },
   { id: "due", label: "待复习" },
   { id: "wrong", label: "错题" },
@@ -84,6 +94,7 @@ Page({
     const topics = [{ key: "", label: "全部话题" }, ...(result.topics || []).map(([key, label]) => ({ key, label }))];
     const levels = ["全部级别", ...(result.cefr || [])];
     this.topicKeys = topics.map((item) => item.label);
+    this.topicValues = topics.map((item) => item.key);
     const topicIndex = this.pendingFilter?.topic
       ? Math.max(0, topics.findIndex((item) => item.label === this.pendingFilter.topic))
       : force ? 0 : this.data.topicIndex;
@@ -122,6 +133,7 @@ Page({
     const seen = new Set(progress.seenIds);
     const favorites = new Set(progress.favoriteIds);
     const incorrect = new Set(progress.incorrectIds);
+    const known = new Set(progress.knownIds || []);
     const topicCounts = new Map();
     for (const word of this.allItems) {
       const stat = topicCounts.get(word.topic) || { total: 0, learned: 0 };
@@ -136,12 +148,15 @@ Page({
       percent: stat.total ? Math.round((stat.learned / stat.total) * 100) : 0,
       active: topic === (this.topicKeys?.[this.data.topicIndex] || ""),
     }));
-    const topic = this.topicKeys?.[this.data.topicIndex] || "";
+    const topic = this.topicValues?.[this.data.topicIndex] || "";
     const level = this.data.levelIndex ? this.data.levels[this.data.levelIndex] : "";
     const filtered = this.allItems.filter((word) => {
       const isLearned = seen.has(word.id);
       if (filter === "new" && isLearned) return false;
       if (filter === "learned" && !isLearned) return false;
+      const mastered = known.has(word.id) || isMastered(progress.cards?.[word.id]);
+      if (filter === "learning" && (!progress.cards?.[word.id] || mastered)) return false;
+      if (filter === "mastered" && !mastered) return false;
       if (filter === "favorite" && !favorites.has(word.id)) return false;
       if (filter === "due" && !due.has(word.id)) return false;
       if (filter === "wrong" && !incorrect.has(word.id)) return false;
